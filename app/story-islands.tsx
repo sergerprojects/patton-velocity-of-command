@@ -27,6 +27,31 @@ type ResumeState = {
   updatedAt: number;
 };
 
+export function CinematicEffects() {
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = document.documentElement;
+    root.classList.add("js");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -7% 0px", threshold: 0.06 },
+    );
+    document.querySelectorAll("[data-reveal]").forEach((target) => observer.observe(target));
+    return () => {
+      observer.disconnect();
+      root.classList.remove("js");
+    };
+  }, []);
+  return null;
+}
+
 export function ProgressNavigator() {
   const [activeId, setActiveId] = useState(chapters[0].id);
   const [progress, setProgress] = useState(0);

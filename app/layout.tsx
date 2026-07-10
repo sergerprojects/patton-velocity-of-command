@@ -1,18 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Source_Serif_4 } from "next/font/google";
+import { Courier_Prime, Playfair_Display, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
-const barlow = Barlow_Condensed({
-  variable: "--font-barlow",
+const playfair = Playfair_Display({
+  variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "700", "800"],
+  weight: ["400", "500", "600", "700", "800"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
 const sourceSerif = Source_Serif_4({
-  variable: "--font-source-serif",
+  variable: "--font-serif",
   subsets: ["latin"],
   weight: ["400", "600"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const courier = Courier_Prime({
+  variable: "--font-typewriter",
+  subsets: ["latin"],
+  weight: ["400", "700"],
   display: "swap",
 });
 
@@ -73,7 +82,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${barlow.variable} ${sourceSerif.variable}`}>
+      <body className={`${playfair.variable} ${sourceSerif.variable} ${courier.variable}`}>
         {children}
       </body>
     </html>
