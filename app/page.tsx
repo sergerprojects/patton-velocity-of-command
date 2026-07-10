@@ -228,7 +228,7 @@ export default function Home() {
             <div className="cadet-copy" data-reveal>
               <h3>Five years for a four-year academy</h3>
               <p className="dropcap">After a year at Virginia Military Institute, Patton entered West Point in 1904. Academic failure forced him to repeat his plebe year. He answered by turning discipline into self-construction: drill, athletics, riding, fencing, and relentless comparison with classmates. He graduated in 1909 and chose cavalry.</p>
-              <p>At Fort Myer he reentered the world of Beatrice Banning Ayer, whom he had known since childhood. They married in 1910. Their three children—Beatrice, Ruth Ellen, and George—made a family life that coexisted uneasily with postings, danger, and his hunger for distinction. Beatrice was not merely the general’s wife; she was confidante, archivist, editor, and the person to whom he sent his least guarded record.</p>
+              <p>At Fort Myer he reentered the world of Beatrice Banning Ayer, whom he had known since childhood. They married in 1910. Their three children—Beatrice, Ruth Ellen, and George—made a family life that coexisted uneasily with postings, danger, and his hunger for distinction. Beatrice was not merely the general’s wife; she was confidante, archivist, editor, and the person to whom he sent his least guarded record. She even wrote music the Army marched to: the 2nd Armored Division’s march was her composition.</p>
             </div>
             <div className="olympic-board" aria-label="Patton's 1912 Olympic modern pentathlon result" data-reveal>
               <div className="olympic-head"><span>STOCKHOLM / 1912</span><strong>5th</strong><small>OVERALL</small></div>
@@ -518,6 +518,11 @@ export default function Home() {
             <article><span>04 / FINAL COMMAND</span><h3>Fifteenth Army</h3><p>Patton moved to a headquarters focused on writing the war’s history. He considered resignation and remained restless, politically reckless, and uncertain about life outside command.</p></article>
           </div>
 
+          <blockquote className="burial-poem" data-reveal>
+            <p>“But the subtle stillness after fight,<br />and the half light between the night and the day,<br />we dragged his body all besmeared with mud,<br />and dropped it, clod-like, back into the clay.”</p>
+            <cite>George S. Patton · from “A Soldier’s Burial,” his First World War poem</cite>
+          </blockquote>
+
           <div className="death-stage">
             <div className="death-copy" data-reveal>
               <p className="micro-label">9 — 24 December 1945</p>
@@ -567,13 +572,16 @@ export default function Home() {
                 <audio controls preload="none" src={assetPath("/archive/patton-speech-la-1945.mp3")}>
                   <a href={sourceById["la-speech"].href}>Listen at the Internet Archive.</a>
                 </audio>
-                <SourceLink id="la-speech" label="Full recording & provenance" />
+                <div className="voice-links">
+                  <SourceLink id="la-speech" label="Full recording & provenance" />
+                  <SourceLink id="society-recordings" label="More surviving broadcasts" />
+                </div>
               </div>
             </div>
             <div className="film-record" data-reveal>
               <div className="film-title"><span>THE FILM</span><strong>PATTON</strong><small>1970 / 7 ACADEMY AWARDS</small></div>
               <div>
-                <article><span>ON SCREEN</span><p>The opening speech appears to be one event.</p><span>IN THE ARCHIVE</span><p>It is a composite assembled from speeches and sayings.</p></article>
+                <article><span>ON SCREEN</span><p>The opening speech appears to be one event.</p><span>IN THE ARCHIVE</span><p>It is a composite assembled from speeches and sayings—already being performed on network radio by Edward G. Robinson in June 1945, a quarter century before George C. Scott.</p></article>
                 <article><span>ON SCREEN</span><p>A lone genius bends history through will.</p><span>IN THE ARCHIVE</span><p>Staff, logistics, air power, allies, and soldiers made velocity possible.</p></article>
                 <article><span>ON SCREEN</span><p>Contradiction becomes charismatic drama.</p><span>IN THE ARCHIVE</span><p>The assaulted soldiers, prisoners, and displaced people bore real consequences.</p></article>
               </div>

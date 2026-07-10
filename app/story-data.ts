@@ -304,6 +304,15 @@ export const sources: SourceRecord[] = [
     limitation: "A rough off-air recording of a public ceremony; audio quality is poor and the archive’s catalog dating is imprecise.",
   },
   {
+    id: "society-recordings",
+    kind: "Sound recording",
+    title: "The Patton Society recordings collection",
+    publisher: "Patton Society Research Library",
+    href: "http://general-george-patton-research-library.free.nf/sounds.html",
+    supports: "A catalog of surviving Patton broadcasts—Messina 1943, VE-Day, Boston, Los Angeles—and the chain of staged performances of “the Speech” from Edward G. Robinson in 1945 to George C. Scott in 1970.",
+    limitation: "A private collector’s site: use it as a listening index. The vintage broadcast recordings are not confirmed public domain and are linked, not copied, here.",
+  },
+  {
     id: "big-picture",
     kind: "Moving images",
     title: "The Big Picture: The General George S. Patton Story (1963)",

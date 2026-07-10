@@ -601,6 +601,7 @@ html.js .is-revealed .archive-photo img { transform: scale(1); }
 .voice-record-player .micro-label { color: var(--smoke); letter-spacing: 0.16em; }
 .voice-record-player audio { width: 100%; }
 .voice-record-player .source-link { width: max-content; }
+.voice-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 
 /* Chapter photo placements */
 .fencing-photo { grid-column: 1 / -1; margin-top: 10px; aspect-ratio: 1324 / 918; box-shadow: 0 26px 60px rgba(28, 22, 14, 0.35); }
@@ -843,6 +844,9 @@ html.js .is-revealed .archive-photo img { transform: scale(1); }
 .occupation-grid article > span { color: var(--gold); font-family: var(--font-typewriter), monospace; font-size: 0.6rem; letter-spacing: 0.16em; }
 .occupation-grid article h3 { margin: 12px 0 18px; font-size: 1.6rem; font-weight: 600; line-height: 1.1; }
 .occupation-grid article p { color: #d1c8b4; }
+.burial-poem { max-width: 680px; margin: 76px auto 0; text-align: center; }
+.burial-poem p { color: #ded5c0; font-family: var(--font-display), serif; font-size: clamp(1.15rem, 2.4vw, 1.5rem); font-style: italic; line-height: 1.7; }
+.burial-poem cite { display: block; margin-top: 16px; color: var(--gold); font-family: var(--font-typewriter), monospace; font-size: 0.6rem; font-style: normal; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
 .death-stage { display: grid; gap: 30px; margin-top: 72px; }
 .death-copy { display: flex; flex-direction: column; gap: 17px; }
 .death-copy > time { color: var(--gold); font-family: var(--font-display), serif; font-size: 3.6rem; font-style: italic; font-weight: 600; line-height: 0.9; }
