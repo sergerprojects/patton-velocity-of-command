@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://web.resource.org/cc/"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   id="svg2211"
+   sodipodi:version="0.32"
+   inkscape:version="0.45.1"
+   width="770"
+   height="751"
+   version="1.0"
+   sodipodi:docbase="C:\Documents and Settings\Steve-O\Desktop"
+   sodipodi:docname="3rd Army.svg"
+   inkscape:output_extension="org.inkscape.output.svg.inkscape">
+  <metadata
+     id="metadata2216">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <defs
+     id="defs2214" />
+  <sodipodi:namedview
+     inkscape:window-height="744"
+     inkscape:window-width="1280"
+     inkscape:pageshadow="2"
+     inkscape:pageopacity="0.0"
+     guidetolerance="10.0"
+     gridtolerance="10.0"
+     objecttolerance="10.0"
+     borderopacity="1.0"
+     bordercolor="#666666"
+     pagecolor="#ffffff"
+     id="base"
+     inkscape:zoom="0.50199734"
+     inkscape:cx="385"
+     inkscape:cy="534.8634"
+     inkscape:window-x="-4"
+     inkscape:window-y="-4"
+     inkscape:current-layer="svg2211" />
+  <path
+     sodipodi:type="arc"
+     style="fill:#000080;fill-rule:evenodd;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+     id="path2220"
+     sodipodi:cx="346.61539"
+     sodipodi:cy="338.64722"
+     sodipodi:rx="250.99734"
+     sodipodi:ry="249.00531"
+     d="M 597.61273 338.64722 A 250.99734 249.00531 0 1 1  95.618042,338.64722 A 250.99734 249.00531 0 1 1  597.61273 338.64722 z"
+     transform="matrix(1.4475217,0,0,1.4471018,-112.28897,-111.56893)" />
+  <path
+     style="opacity:1;fill:#ff0000;fill-opacity:1;stroke:none;stroke-width:25.65819168;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+     d="M 390.45339,43.502383 C 204.86548,43.502383 53.586433,193.15922 53.586433,377.49433 C 53.586433,561.82945 204.86548,711.48631 390.45339,711.48628 C 576.04131,711.48628 727.27789,561.82945 727.27789,377.49433 C 727.27789,193.15922 576.04131,43.502383 390.45339,43.502383 z M 390.45339,78.634656 C 557.49658,78.634656 692.41494,212.49719 692.41494,377.49433 C 692.41494,542.49148 557.49658,676.35401 390.45339,676.35401 C 223.41021,676.35402 88.449382,542.49148 88.449382,377.49433 C 88.449382,212.49719 223.41021,78.634656 390.45339,78.634656 z "
+     id="path3194" />
+  <g
+     id="g11187"
+     style="fill:#ffffff;fill-opacity:1">
+    <path
+       id="flowRoot8237"
+       d="M 345.39015,112.07298 L 340.35057,125.69857 L 192.92577,525.55039 L 182.25982,554.41939 L 211.94498,554.41939 L 265.89604,554.41939 L 280.18634,554.41939 L 285.08784,540.39833 L 322.36689,433.29901 L 454.60393,433.29901 L 494.33372,540.79379 L 499.3733,554.41939 L 513.38746,554.41939 L 571.23901,554.41939 L 601.64904,554.41939 L 590.12015,525.11897 L 432.99589,125.26715 L 427.81825,112.07298 L 414.11475,112.07298 L 359.4043,112.07298 L 345.39015,112.07298 z M 373.38394,154.56757 L 400.41125,154.56757 L 540.82897,511.92479 L 527.3671,511.92479 L 487.6373,404.43001 L 482.59773,390.80442 L 468.58357,390.80442 L 308.07659,390.80442 L 293.75177,390.80442 L 288.88478,404.82548 L 251.60574,511.92479 L 241.63015,511.92479 L 363.33931,181.89066 C 358.86403,202.81045 353.04016,223.63791 345.73532,244.37424 L 303.62381,361.50401 L 293.30304,390.2292 L 322.71206,390.2292 L 452.87805,390.2292 L 482.35611,390.2292 L 471.9663,361.46805 L 431.89133,250.73765 L 431.89133,250.70169 C 419.79562,217.4074 410.89612,190.21933 405.2092,169.48741 L 367.30884,171.10523 L 373.38394,154.56757 z M 387.63973,248.18509 C 389.74778,254.17694 391.42056,259.3552 393.74935,265.76534 L 423.39999,347.73461 L 352.1556,347.73461 L 383.98086,259.15028 L 384.01537,259.07838 L 384.04989,259.00648 C 385.31633,255.41141 386.45071,251.78952 387.63973,248.18509 z "
+       style="font-size:485.55670166px;font-style:normal;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:36.93608475;stroke-miterlimit:4;stroke-opacity:1" />
+    <path
+       id="flowRoot11166"
+       d="M 234.56771,512.13747 L 363.3253,139.91091 L 410.98233,139.91091 L 548.10082,512.13747 L 497.37813,512.13747 L 458.36068,399.40309 L 318.45523,399.40309 L 281.66734,512.13747 L 234.56771,512.13747 z M 331.27526,359.2859 L 444.70457,359.2859 L 409.86756,256.19997 C 399.09114,224.54661 391.19476,198.81747 386.17839,179.01247 C 381.90489,202.87996 375.86649,226.57786 368.06314,250.10622 L 331.27526,359.2859 z "
+       style="font-size:520px;font-family:Arial Narrow;fill:#ffffff;fill-opacity:1" />
+  </g>
+</svg>
