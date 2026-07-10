@@ -1,24 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Geist_Mono, Source_Serif_4 } from "next/font/google";
+import { Barlow_Condensed, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
 const barlow = Barlow_Condensed({
   variable: "--font-barlow",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: ["400", "700", "800"],
   display: "swap",
 });
 
 const sourceSerif = Source_Serif_4({
   variable: "--font-source-serif",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: ["400", "600"],
   display: "swap",
 });
 
@@ -27,9 +21,9 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000/";
 const imageUrl = new URL(`${basePath}/og.png`, siteUrl).toString();
 
 export const metadata: Metadata = {
-  title: "Patton — The Velocity of Command",
+  title: "Patton — The Complete Life",
   description:
-    "An immersive, evidence-based field dossier on George S. Patton: his formation, campaigns, command, controversies, and lasting legacy.",
+    "The complete, evidence-based life of George S. Patton: family, formation, private beliefs, writings, wars, command, controversies, death, and afterlife.",
   keywords: [
     "George S. Patton",
     "Third Army",
@@ -42,9 +36,9 @@ export const metadata: Metadata = {
     shortcut: `${basePath}/favicon.svg`,
   },
   openGraph: {
-    title: "Patton — The Velocity of Command",
+    title: "Patton — The Complete Life",
     description:
-      "The commander, the self-created legend, and the complicated man behind both.",
+      "Sixty years. Two world wars. The commander, the self-created legend, and the private man behind both.",
     type: "website",
     locale: "en_US",
     siteName: "Patton: The Velocity of Command",
@@ -60,9 +54,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Patton — The Velocity of Command",
+    title: "Patton — The Complete Life",
     description:
-      "An immersive, evidence-based field dossier on George S. Patton.",
+      "An immersive, evidence-based documentary spanning George S. Patton’s whole life.",
     images: [imageUrl],
   },
 };
@@ -79,7 +73,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${barlow.variable} ${sourceSerif.variable} ${geistMono.variable}`}>
+      <body className={`${barlow.variable} ${sourceSerif.variable}`}>
         {children}
       </body>
     </html>
