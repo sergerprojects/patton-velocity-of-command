@@ -570,6 +570,49 @@ html.js .is-revealed .archive-photo img { transform: scale(1); }
 .mexico-photo { aspect-ratio: 4 / 3; box-shadow: 0 26px 60px rgba(28, 22, 14, 0.35); }
 .photo-copy { display: grid; gap: 18px; }
 
+/* Newsreels: projected film in a dark frame */
+.newsreel {
+  position: relative;
+  max-width: 880px;
+  margin: 60px auto 0;
+  padding: 12px 12px 0;
+  color: var(--cream);
+  border: 1px solid rgba(200, 164, 94, 0.32);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 14px, rgba(200, 164, 94, 0.06) 14px 22px) left / 10px 100% no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 14px, rgba(200, 164, 94, 0.06) 14px 22px) right / 10px 100% no-repeat,
+    #0a0805;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+.newsreel-head { display: flex; gap: 12px; justify-content: space-between; padding: 4px 4px 12px; color: var(--gold); font-family: var(--font-typewriter), monospace; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.16em; }
+.newsreel video { display: block; width: 100%; height: auto; background: #000; }
+.newsreel figcaption { display: grid; gap: 8px; padding: 16px 6px 18px; }
+.newsreel figcaption strong { font-family: var(--font-display), serif; font-size: 1.2rem; font-weight: 600; }
+.newsreel figcaption span { color: var(--smoke); font-size: 0.88rem; font-style: italic; line-height: 1.55; }
+.newsreel figcaption a { display: inline-flex; align-items: center; min-height: 44px; width: max-content; color: var(--gold); font-family: var(--font-typewriter), monospace; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.12em; text-decoration: underline; text-decoration-color: rgba(200, 164, 94, 0.45); text-underline-offset: 4px; text-transform: uppercase; }
+
+/* Surviving sound */
+.voice-record { display: grid; max-width: 1180px; margin: 44px auto 0; color: var(--cream); border: 1px solid var(--line-dark); background: rgba(243, 236, 219, 0.04); }
+.voice-record-copy { padding: 28px; }
+.voice-record-copy h4 { margin: 12px 0 16px; font-size: 1.7rem; font-weight: 600; line-height: 1.08; }
+.voice-record-copy p:not(.micro-label) { color: #d3cab6; }
+.voice-record-copy .micro-label { color: var(--gold); }
+.voice-record-player { display: grid; gap: 14px; align-content: center; padding: 28px; border-top: 1px solid var(--line-dark); background: #0a0805; }
+.voice-record-player .micro-label { color: var(--smoke); letter-spacing: 0.16em; }
+.voice-record-player audio { width: 100%; }
+.voice-record-player .source-link { width: max-content; }
+
+/* Chapter photo placements */
+.fencing-photo { grid-column: 1 / -1; margin-top: 10px; aspect-ratio: 1324 / 918; box-shadow: 0 26px 60px rgba(28, 22, 14, 0.35); }
+.bonus-photo { max-width: 1180px; margin: 44px auto 0; aspect-ratio: 16 / 10; box-shadow: 0 26px 60px rgba(28, 22, 14, 0.35); }
+.brolo-photo { max-width: 700px; margin: 0 auto 48px; aspect-ratio: 15 / 16; box-shadow: 0 26px 60px rgba(28, 22, 14, 0.35); }
+.witness-row { display: grid; gap: 14px; max-width: 1180px; margin: 56px auto 0; }
+.bridge-photo { aspect-ratio: 575 / 752; }
+.ohrdruf-photo { aspect-ratio: 800 / 634; }
+.farewell-grid { display: grid; gap: 30px; max-width: 1180px; margin: 68px auto 0; }
+.farewell-grid .newsreel { margin: 0; }
+.willie-photo { aspect-ratio: 1500 / 1162; align-self: start; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5); }
+
 /* WWI */
 .chapter-wwi { color: var(--cream); background: var(--panel-deep) !important; }
 .chapter-wwi .chapter-deck { color: var(--smoke); }
@@ -940,6 +983,10 @@ main > footer > a { display: inline-flex; align-items: center; width: max-conten
   .bastogne-console > ol { grid-template-columns: 1fr; }
   .collective-grid { grid-template-columns: 1fr 1fr; }
   .endgame-grid { grid-template-columns: 1fr 1fr; }
+  .witness-row { grid-template-columns: 0.85fr 1.15fr; align-items: start; }
+  .farewell-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+  .voice-record { grid-template-columns: 1.05fr 0.95fr; }
+  .voice-record-player { border-top: 0; border-left: 1px solid var(--line-dark); }
   .occupation-grid { grid-template-columns: 1fr 1fr; }
   .death-stage { grid-template-columns: 0.85fr 1.15fr; align-items: center; }
   .three-pattons { grid-template-columns: repeat(3, 1fr); }
@@ -1004,7 +1051,7 @@ main > footer > a { display: inline-flex; align-items: center; width: max-conten
 }
 
 @media print {
-  .progress-nav, .resume-banner, .hero-actions, .timeline-filters, .objects-controls, .step-controls, .hero-scroll { display: none !important; }
+  .progress-nav, .resume-banner, .hero-actions, .timeline-filters, .objects-controls, .step-controls, .hero-scroll, .newsreel video, .voice-record-player audio { display: none !important; }
   body::after { display: none; }
   body, .life-chapter, .timeline-section, .objects-section, .operations-section, .reading-room, .chapter-third, .chapter-wwi, .chapter-victory, .chapter-after, .voice-interlude { color: #000 !important; background: #fff !important; }
   .hero { min-height: 0; color: #000; background: #fff; }

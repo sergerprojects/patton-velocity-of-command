@@ -40,3 +40,10 @@ removal of the temporary starter experience.
 
 The local source archive lives under `public/archive/`; image provenance is
 identified in the experience footer and nearby captions.
+
+Moving images and sound are self-hosted with public provenance: excerpts from
+United News newsreels (U.S. Office of War Information, preserved by the
+National Archives and mirrored at the Internet Archive) and an off-air radio
+recording of Patton's 1945 Los Angeles homecoming speech (Internet Archive).
+Wartime newsreel narration is presented as part of the record, not as
+historical judgment.

@@ -81,6 +81,41 @@ function VoiceInterlude({
   );
 }
 
+function Newsreel({
+  file,
+  poster,
+  reel,
+  duration,
+  title,
+  note,
+  sourceId,
+}: {
+  file: string;
+  poster: string;
+  reel: string;
+  duration: string;
+  title: string;
+  note: string;
+  sourceId: string;
+}) {
+  const source = sourceById[sourceId];
+  return (
+    <figure className="newsreel" data-reveal>
+      <div className="newsreel-head" aria-hidden="true"><span>{reel}</span><span>{duration}</span></div>
+      <video controls preload="none" poster={assetPath(poster)} playsInline>
+        <source src={assetPath(file)} type="video/mp4" />
+        <source src={assetPath(file.replace(/\.mp4$/, ".webm"))} type="video/webm" />
+        This browser cannot play the film. <a href={source.href}>Watch it at the Internet Archive.</a>
+      </video>
+      <figcaption>
+        <strong>{title}</strong>
+        <span>{note}</span>
+        <a href={source.href} target="_blank" rel="noopener noreferrer">Full reel at {source.publisher} <span aria-hidden="true">↗</span><span className="sr-only">, opens in a new tab</span></a>
+      </figcaption>
+    </figure>
+  );
+}
+
 function RecordCheck({ title, children }: { title: string; children: ReactNode }) {
   return (
     <aside className="record-check" data-reveal>
@@ -207,6 +242,10 @@ export default function Home() {
               <p>Patton said a pistol round passed through an earlier hole. Judges scored a miss. The official result remained fifth.</p>
               <SourceLink id="olympics" label="Official Olympic account" />
             </div>
+            <figure className="archive-photo fencing-photo" data-reveal>
+              <Image src={assetPath("/archive/patton-fencing-1912.jpg")} alt="George S. Patton fencing against Jean de Mas Latrie of France during the 1912 Olympic modern pentathlon in Stockholm" width={1324} height={918} sizes="(max-width: 767px) 100vw, 74vw" unoptimized />
+              <figcaption><span>STOCKHOLM OLYMPIC PENTATHLON · 1912</span><span>OFFICIAL OLYMPIC RECORD · PUBLIC DOMAIN</span></figcaption>
+            </figure>
           </div>
           <div className="saber-feature" data-reveal>
             <span className="saber-mark" aria-hidden="true">1913</span>
@@ -290,6 +329,10 @@ export default function Home() {
               <SourceLink id="bonus-army" label="National Park Service account" />
             </article>
           </div>
+          <figure className="archive-photo bonus-photo" data-reveal>
+            <Image src={assetPath("/archive/bonus-army-1932.jpg")} alt="Bonus Army veterans' shacks burning on the Anacostia flats with the United States Capitol dome visible through the smoke, July 1932" width={1500} height={1136} sizes="(max-width: 767px) 100vw, 74vw" unoptimized />
+            <figcaption><span>THE BONUS ARMY CAMP BURNS, ANACOSTIA FLATS · 28 JUL 1932</span><span>NATIONAL ARCHIVES · 531102</span></figcaption>
+          </figure>
           <blockquote className="chapter-quote" data-reveal>
             <span>THE USEFUL CORRECTION</span>
             <p>He was not a lonely prophet inventing armored warfare. He was an unusually intense participant in a generation of officers trying to understand mechanization.</p>
@@ -338,6 +381,10 @@ export default function Home() {
             <p className="lead dropcap">On November 8, 1942, Patton’s Western Task Force landed around Casablanca. It was an amphibious command unlike any he had held. Vichy French resistance ended after three days, and the untested American Army had entered the European war.</p>
             <p>After the February defeat at Kasserine, Patton took II Corps on March 6. He imposed standards, pushed headquarters forward, and helped restore confidence. He held the corps for about six weeks; Omar Bradley succeeded him and led it through the final Tunisian fighting. “Patton won North Africa” is a legend built by compressing the campaign.</p>
           </div>
+          <figure className="archive-photo brolo-photo" data-reveal>
+            <Image src={assetPath("/archive/patton-brolo-1943.jpg")} alt="Patton leaning over the back of a jeep talking with Lieutenant Colonel Lyle Bernard near Brolo, Sicily, beneath a road sign pointing to Messina" width={1500} height={1592} sizes="(max-width: 767px) 100vw, 46vw" unoptimized />
+            <figcaption><span>PATTON & LT. COL. LYLE BERNARD, BROLO · AUG 1943</span><span>U.S. ARMY SIGNAL CORPS</span></figcaption>
+          </figure>
           <div className="sicily-split">
             <article className="sicily-victory" data-reveal>
               <span>10 JUL—17 AUG 1943</span><h3>Sicily: the fast campaign</h3>
@@ -412,6 +459,16 @@ export default function Home() {
           </div>
           <BastogneStepper />
 
+          <Newsreel
+            file="/archive/newsreel-bulge-1944.mp4"
+            poster="/archive/poster-bulge.jpg"
+            reel="NEWSREEL · UNITED NEWS / U.S. OFFICE OF WAR INFORMATION"
+            duration="3 MIN 18 SEC"
+            title="The Ardennes, on film"
+            note="An unedited passage from the December 1944 government newsreel: Malmedy, the situation map, C-47s dropping supplies into the Bastogne perimeter, the winter fighting, and the faces of the defenders at relief. The footage is primary evidence; the narration is wartime messaging—listen to it as part of the record, not as a verdict."
+            sourceId="newsreel-bulge"
+          />
+
           <div className="collective-section">
             <header data-reveal><p className="micro-label">An Army Moved With Him · Never One Man</p><h3>Four voices inside the advance</h3></header>
             <div className="collective-grid" data-reveal>
@@ -427,6 +484,16 @@ export default function Home() {
             <article className="endgame-card danger"><span>26—28 MAR 1945</span><h3>Task Force Baum</h3><p>Patton sent a small armored force toward Hammelburg, where his son-in-law John Waters was imprisoned. The force was destroyed as an effective unit. Patton later offered wider operational reasons, but the family connection created an unmistakable conflict.</p><SourceLink id="baum" label="Army staff ride" /></article>
             <article className="endgame-card dark"><span>4 & 12 APR 1945</span><h3>Ohrdruf</h3><p>Third Army soldiers liberated the first Nazi concentration camp reached by U.S. troops. Patton toured the camp with Eisenhower and Bradley and ordered nearby Germans to confront what had been done.</p></article>
             <article className="endgame-card"><span>8 MAY 1945</span><h3>Victory</h3><p>Third Army reached Austria and Pilsen before the halt. Its own victory order reported 281 days of combat and vast totals; those figures are wartime claims, not immutable measurements.</p></article>
+          </div>
+          <div className="witness-row" data-reveal>
+            <figure className="archive-photo bridge-photo">
+              <Image src={assetPath("/archive/patton-bridge.jpg")} alt="Patton standing on the pontoon bridge across the Rhine at Oppenheim in March 1945" width={575} height={752} sizes="(max-width: 767px) 100vw, 40vw" unoptimized />
+              <figcaption><span>THE OPPENHEIM PONTOON BRIDGE · 24 MAR 1945</span><span>U.S. ARMY</span></figcaption>
+            </figure>
+            <figure className="archive-photo ohrdruf-photo">
+              <Image src={assetPath("/archive/ohrdruf-1945.jpg")} alt="Patton, Omar Bradley, and Dwight Eisenhower at the newly liberated Ohrdruf concentration camp while a war correspondent takes notes" width={800} height={634} sizes="(max-width: 767px) 100vw, 55vw" unoptimized />
+              <figcaption><span>PATTON, BRADLEY & EISENHOWER AT OHRDRUF · 12 APR 1945</span><span>NATIONAL ARCHIVES</span></figcaption>
+            </figure>
           </div>
           <div className="reported-stats" data-reveal>
             <article><span>REPORTED FIGURE</span><strong>281</strong><p>days of combat in Third Army’s final order</p></article>
@@ -466,12 +533,42 @@ export default function Home() {
             </figure>
           </div>
 
+          <div className="farewell-grid">
+            <Newsreel
+              file="/archive/newsreel-funeral-1945.mp4"
+              poster="/archive/poster-funeral.jpg"
+              reel="NEWSREEL · UNITED NEWS"
+              duration="1 MIN 22 SEC"
+              title="Laid to rest in Luxembourg"
+              note="The government newsreel of December 1945: the Heidelberg hospital, the half-track bearing the casket through the winter streets, and the burial among Third Army dead at Hamm."
+              sourceId="newsreel-funeral"
+            />
+            <figure className="archive-photo willie-photo" data-reveal>
+              <Image src={assetPath("/archive/patton-willie-1945.jpg")} alt="Willie, Patton's bull terrier, lying with his head down beside his master's packed and stenciled footlockers" width={1500} height={1162} sizes="(max-width: 767px) 100vw, 42vw" unoptimized />
+              <figcaption><span>WILLIE, BESIDE THE GENERAL’S PACKED TRUNKS · 1946</span><span>U.S. ARMY · PUBLIC DOMAIN</span></figcaption>
+            </figure>
+          </div>
+
           <div className="afterlife-section" id="legacy">
             <header data-reveal><p className="micro-label">1970 · History Becomes Memory</p><h3>Three Pattons survive.</h3></header>
             <div className="three-pattons" data-reveal>
               <article><span>I</span><h4>The commander</h4><p>A master of preparation, morale, pursuit, and operational tempo—most effective when movement could compound enemy collapse.</p></article>
               <article><span>II</span><h4>The self-creation</h4><p>Helmet, pistols, language, uniform, prayer, poetry, and a warrior cosmology deliberately organized into public authority.</p></article>
               <article><span>III</span><h4>The movie</h4><p>George C. Scott’s performance fused the first two into an unforgettable folk hero and became many viewers’ only Patton.</p></article>
+            </div>
+            <div className="voice-record" data-reveal>
+              <div className="voice-record-copy">
+                <p className="micro-label">Surviving Sound · The 1945 Homecoming Tour</p>
+                <h4>His actual voice</h4>
+                <p>George C. Scott gave the legend a gravel bass. The surviving radio recording of Patton’s Los Angeles homecoming ceremony—shared with General Doolittle before roughly 100,000 people—preserves something different: a lighter, higher, more clipped voice than the movies remember. Listening to it is the fastest way to feel the distance between the man and the monument.</p>
+              </div>
+              <div className="voice-record-player">
+                <span className="micro-label">Off-air radio recording · ≈14 minutes · rough quality</span>
+                <audio controls preload="none" src={assetPath("/archive/patton-speech-la-1945.mp3")}>
+                  <a href={sourceById["la-speech"].href}>Listen at the Internet Archive.</a>
+                </audio>
+                <SourceLink id="la-speech" label="Full recording & provenance" />
+              </div>
             </div>
             <div className="film-record" data-reveal>
               <div className="film-title"><span>THE FILM</span><strong>PATTON</strong><small>1970 / 7 ACADEMY AWARDS</small></div>
@@ -520,6 +617,7 @@ export default function Home() {
             <p>Dates and career milestones begin with the Library of Congress chronology and official personnel record. Campaign interpretation is checked against Army histories. Disputed claims are labeled rather than silently resolved.</p>
             <p>The <a href="http://general-george-patton-research-library.free.nf/?i=1" target="_blank" rel="noopener noreferrer">General George Patton Research Library<span className="sr-only">, opens in a new tab</span></a> and <a href="https://generalpatton.org/" target="_blank" rel="noopener noreferrer">General Patton Museum Foundation<span className="sr-only">, opens in a new tab</span></a> sites were used as discovery indexes. Their copyrighted prose and imagery were not copied. Embedded imagery is limited to material with documented government, public-domain, or Creative Commons provenance.</p>
             <p>Third Army totals are identified as reported wartime figures. Private diaries are used to reveal Patton’s own language, not to excuse it. Collective contributions are placed at the point of military achievement.</p>
+            <p>Moving images and sound are embedded only when their provenance is public: the newsreels are United News releases of the U.S. Office of War Information, preserved by the National Archives and mirrored at the Internet Archive, and the Los Angeles radio recording is presented as found, with its rough quality and imprecise catalog dating stated rather than smoothed over. Wartime narration is period messaging and is framed as part of the record, not as historical judgment.</p>
           </div>
         </details>
       </section>
