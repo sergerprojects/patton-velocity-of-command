@@ -3,7 +3,9 @@ export type SourceKind =
   | "Official history"
   | "Museum"
   | "Legal history"
-  | "Film record";
+  | "Film record"
+  | "Moving images"
+  | "Sound recording";
 
 export type SourceRecord = {
   id: string;
@@ -275,6 +277,41 @@ export const sources: SourceRecord[] = [
     href: "https://catalog.afi.com/Film/23463-PATTON",
     supports: "Production history and the film’s shaping of popular memory.",
   },
+  {
+    id: "newsreel-bulge",
+    kind: "Moving images",
+    title: "United News: Battle of the Bulge & Bastogne, December 1944",
+    publisher: "Internet Archive",
+    href: "https://archive.org/details/ARC-39153",
+    supports: "Contemporary film of the Ardennes fighting, aerial resupply, and the Bastogne relief.",
+    limitation: "A wartime government newsreel: the footage is primary evidence, but the narration is period propaganda and should be heard critically.",
+  },
+  {
+    id: "newsreel-funeral",
+    kind: "Moving images",
+    title: "United News: General Patton Laid to Rest in Luxembourg",
+    publisher: "Internet Archive",
+    href: "https://archive.org/details/GeneralPattonLaidToRest",
+    supports: "Film of the Heidelberg hospital, the funeral procession, and the burial at Hamm.",
+  },
+  {
+    id: "la-speech",
+    kind: "Sound recording",
+    title: "Radio recording: Patton speaks in Los Angeles, 1945",
+    publisher: "Internet Archive",
+    href: "https://archive.org/details/GeneralGeorgeS.PattonSpeechLosAngelesMay1945",
+    supports: "Patton’s own surviving voice, recorded live from local radio during the 1945 homecoming ceremony he shared with General Doolittle.",
+    limitation: "A rough off-air recording of a public ceremony; audio quality is poor and the archive’s catalog dating is imprecise.",
+  },
+  {
+    id: "big-picture",
+    kind: "Moving images",
+    title: "The Big Picture: The General George S. Patton Story (1963)",
+    publisher: "U.S. Army via Wikimedia Commons",
+    href: "https://commons.wikimedia.org/wiki/File:The_Big_Picture_-_The_General_George_S._Patton_Story_c3MEt7xcvso.webm",
+    supports: "A public-domain Army television documentary with extensive wartime footage of Patton and Third Army.",
+    limitation: "An official Army production from 1963: valuable footage inside an institutional, celebratory frame.",
+  },
 ];
 
 export const sourceById = Object.fromEntries(sources.map((source) => [source.id, source])) as Record<string, SourceRecord>;
@@ -324,6 +361,6 @@ export const artifacts: ArtifactRecord[] = [
   { id: "pistols", name: "Revolvers and helmet", date: "1940s", mark: "02 / PERSONA", significance: "Equipment became theater: instantly recognizable, carefully staged, and intended to communicate command.", record: "Patton’s famous revolvers had ivory—not pearl—grips. The polished helmet, tailored uniform, and pistols were a consciously built leadership image.", provenance: "Objects preserved by the Patton Museum; contextual portrait is a U.S. Army public-domain image.", sourceId: "museum", image: "/archive/patton-hero.webp", imageAlt: "Patton in uniform wearing his distinctive helmet" },
   { id: "diary", name: "Diaries and letters", date: "1910—1945", mark: "03 / PRIVATE", significance: "Ambition, affection, tactical insight, vanity, fear, and prejudice survive on the same pages.", record: "Beatrice preserved his letters and photographs. The archive lets readers compare the public commander with the private man without pretending either cancels the other.", provenance: "George S. Patton Papers, Library of Congress.", sourceId: "loc-papers", image: "/archive/patton-diary-1945.jpg", imageAlt: "Typed and annotated page from Patton’s 1945 diary" },
   { id: "map", name: "Marked campaign maps", date: "1906—1945", mark: "04 / ROUTE", significance: "Cartography turned study into anticipation—most famously in a March 1944 map close to Third Army’s later route.", record: "The Patton Papers contain situation maps, overlays, Third Army commemorative maps, and a campaign projection made before the advance.", provenance: "Maps series, George S. Patton Papers, Library of Congress.", sourceId: "loc-papers", image: "/archive/bastogne-map.webp", imageAlt: "Official Army map of the Bastogne perimeter" },
-  { id: "camera", name: "Leica camera", date: "World War II", mark: "05 / WITNESS", significance: "Patton photographed his own campaigns and sent images home so a future historian could test the legend.", record: "The hundreds of photographs were private memory, operational evidence, and reputation management at once.", provenance: "Photograph albums and prints, George S. Patton Papers, Library of Congress.", sourceId: "loc-papers" },
+  { id: "camera", name: "Movie & still cameras", date: "1920s—1945", mark: "05 / WITNESS", significance: "Patton photographed and filmed his own campaigns and sent the record home so a future historian could test the legend.", record: "The hundreds of photographs and reels were private memory, operational evidence, and reputation management at once. At the Desert Training Center in 1942 he was photographed working a movie camera beside a light tank.", provenance: "Photograph albums and prints, George S. Patton Papers, Library of Congress. Contextual photograph: U.S. Army, 1942.", sourceId: "loc-papers", image: "/archive/patton-tank.jpg", imageAlt: "Major General Patton operating a movie camera in front of an M3 light tank in the California desert, 1942" },
   { id: "cadillac", name: "1938 Cadillac", date: "1938—1945", mark: "06 / FINAL RIDE", significance: "A command car became the physical witness to the sudden vulnerability of a man who had survived two wars.", record: "The museum identifies the Cadillac among its central Patton artifacts. It carried him on the day of the December 1945 collision.", provenance: "Object record: General George Patton Museum of Leadership. Accident photograph: U.S. Army.", sourceId: "museum", image: "/archive/patton-accident.jpg", imageAlt: "Patton’s damaged Cadillac after the December 1945 collision" },
 ];

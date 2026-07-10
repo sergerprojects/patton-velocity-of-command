@@ -30,6 +30,11 @@ test("renders the finished Patton dossier", async () => {
   assert.match(html, /Skip to the life story/);
   assert.match(html, /General George Patton Museum of Leadership/);
   assert.match(html, /The Bonus Army/);
+  assert.match(html, /<video[^>]*controls/);
+  assert.match(html, /<audio[^>]*controls/);
+  assert.match(html, /newsreel-bulge-1944\.mp4/);
+  assert.match(html, /patton-speech-la-1945\.mp3/);
+  assert.match(html, /His actual voice/);
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape|react-loading-skeleton/i);
 });
 
@@ -64,6 +69,18 @@ test("ships the archival assets and removes the temporary starter", async () => 
     "patton-desert.webp",
     "patton-grave.webp",
     "bastogne-map.webp",
+    "patton-fencing-1912.jpg",
+    "bonus-army-1932.jpg",
+    "patton-brolo-1943.jpg",
+    "ohrdruf-1945.jpg",
+    "patton-willie-1945.jpg",
+    "newsreel-bulge-1944.mp4",
+    "newsreel-funeral-1945.mp4",
+    "newsreel-bulge-1944.webm",
+    "newsreel-funeral-1945.webm",
+    "poster-bulge.jpg",
+    "poster-funeral.jpg",
+    "patton-speech-la-1945.mp3",
   ]) {
     await access(new URL(`../public/archive/${file}`, import.meta.url));
   }
