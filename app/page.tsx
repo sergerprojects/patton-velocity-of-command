@@ -1,774 +1,468 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
+import {
+  BastogneStepper,
+  CampaignExplorer,
+  ObjectsStrip,
+  PersonaArchive,
+  ProgressNavigator,
+  TimelineExplorer,
+} from "./story-islands";
+import { chapters, sourceById, sources, type SourceRecord } from "./story-data";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const assetPath = (path: string) => `${basePath}${path}`;
 
-const sources = {
-  timeline:
-    "https://www.loc.gov/collections/george-s-patton-diaries/articles-and-essays/timeline/",
-  diaries:
-    "https://www.loc.gov/collections/george-s-patton-diaries/about-this-collection/",
-  mexico:
-    "https://history.army.mil/Publications/Publications-Catalog/The-Mexican-Expedition/",
-  olympics:
-    "https://www.army.mil/article/185645/patton_receives_union_internationale_de_pentathlon_moderne_hof_induction",
-  meuse:
-    "https://www.loc.gov/exhibitions/world-war-i-american-experiences/about-this-exhibition/over-there/meuse-argonne/eve-of-the-offensive/",
-  wwii: "https://www.nationalww2museum.org/war/articles/general-george-s-patton-world-war-ii",
-  thirdArmy:
-    "https://www.usarcent.army.mil/About/History/Extended/sa/D/source/editors/ust/1695230637647582/usg/AOvVaw3Zf05c9k_qYkL98lRsMaUi/",
-  bastogne:
-    "https://www.ibiblio.org/hyperwar/USA/USA-E-Ardennes/USA-E-Ardennes-19.html",
-  baum: "https://www.army.mil/article/185124/staff_ride_gives_company_command_teams_opportunity_to_shine",
-  postwar:
-    "https://www.loc.gov/resource/mss35634.00313/?st=gallery",
-  biscari:
-    "https://tjaglcs.army.mil/Periodicals/The-Army-Lawyer/tal-2020-issue-5/Post/4637",
-  blackPanthers: "https://www.army.mil/article/181586",
-  redBall:
-    "https://www.armyupress.army.mil/Journals/Military-Review/English-Edition-Archives/September-October-2017/Simontis-In-Defense-of-the-Theater-Army/",
-  operationalArt:
-    "https://www.armyupress.army.mil/Journals/Military-Review/English-Edition-Archives/March-April-2022/French/",
-  film: "https://catalog.afi.com/Film/23463-PATTON",
-  filmLegacy:
-    "https://www.lineofdeparture.army.mil/Journals/Army-History/Archive/Summer-2025-Issue/Patton-Battling-with-History/",
-  death:
-    "https://www.nationalww2museum.org/war/articles/general-george-s-patton-jr-death",
-  grave:
-    "https://www.abmc.gov/history/discover-the-history-of-luxembourg-american-cemetery/",
-};
-
-function Source({ href, label = "Source" }: { href: string; label?: string }) {
+function SourceLink({ id, label }: { id: string; label?: string }) {
+  const source = sourceById[id];
   return (
-    <a
-      className="source-link"
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={`${label} (opens in a new tab)`}
-    >
-      {label} <span aria-hidden="true">↗</span>
+    <a className="source-link" href={source.href} target="_blank" rel="noopener noreferrer">
+      {label ?? source.publisher} <span aria-hidden="true">↗</span>
+      <span className="sr-only">, opens in a new tab</span>
     </a>
   );
 }
 
-function StarLine() {
+function EvidenceCard({ id }: { id: string }) {
+  const source = sourceById[id];
   return (
-    <span className="star-line" aria-label="Four stars">
-      <span>★</span><span>★</span><span>★</span><span>★</span>
-    </span>
+    <article className="evidence-card">
+      <header><span>{source.kind}</span><i aria-hidden="true">EVIDENCE</i></header>
+      <h3>{source.title}</h3>
+      <p><strong>Supports</strong>{source.supports}</p>
+      {source.limitation ? <p className="evidence-limit"><strong>Read with care</strong>{source.limitation}</p> : null}
+      <a href={source.href} target="_blank" rel="noopener noreferrer">Open at {source.publisher} <span aria-hidden="true">↗</span><span className="sr-only">, opens in a new tab</span></a>
+    </article>
+  );
+}
+
+function ChapterHead({ index, eyebrow, title, deck }: { index: number; eyebrow: string; title: ReactNode; deck: string }) {
+  const chapter = chapters[index];
+  return (
+    <header className="chapter-head">
+      <div className="chapter-number"><span>{chapter.number}</span><small>{chapter.years}</small></div>
+      <div>
+        <p className="micro-label">{eyebrow}</p>
+        <h2>{title}</h2>
+        <p className="chapter-deck">{deck}</p>
+      </div>
+    </header>
+  );
+}
+
+function RecordCheck({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <aside className="record-check">
+      <span>RECORD CHECK</span>
+      <h3>{title}</h3>
+      <div>{children}</div>
+    </aside>
   );
 }
 
 export default function Home() {
   return (
-    <main>
-      <a className="skip-link" href="#story">Skip to the story</a>
+    <main id="top">
+      <a className="skip-link" href="#story-start">Skip to the life story</a>
+      <ProgressNavigator />
 
-      <header className="topbar" aria-label="Primary navigation">
-        <a className="brand" href="#top" aria-label="Patton dossier, back to top">
-          <Image src={assetPath("/favicon.svg")} alt="" width={30} height={30} unoptimized />
-          <span className="brand-title">PATTON</span>
-          <span className="brand-file">FIELD DOSSIER / 01</span>
-        </a>
-        <nav className="nav-links" aria-label="Dossier sections">
-          <a href="#story">The life</a>
-          <a href="#campaigns">Campaign map</a>
-          <a href="#record">The record</a>
-          <a href="#legacy">Legacy</a>
-          <a href="#sources">Sources</a>
-        </nav>
-        <a className="status-chip" href="#sources">
-          <span className="status-dot" /> Verified record
-        </a>
-      </header>
-
-      <section className="hero" id="top" aria-labelledby="hero-title">
+      <section className="hero" aria-labelledby="hero-title">
         <div className="hero-grid" aria-hidden="true" />
         <div className="hero-copy">
-          <p className="kicker reveal r1">1885—1945 · Soldier / Showman / Student of war</p>
-          <h1 id="hero-title" className="hero-title reveal r2">
-            <span>GEORGE S.</span>
-            <strong>PATTON</strong>
-          </h1>
-          <p className="hero-deck reveal r3">
-            He trained for war before the world knew what mechanized war would become.
-            Then he drove armies farther and faster than almost anyone thought possible—
-            while his temper, ambition, and prejudices repeatedly threatened everything he built.
+          <p className="hero-kicker">THE COMPLETE LIFE · 1885—1945</p>
+          <h1 id="hero-title"><span>GEORGE S.</span><strong>PATTON</strong></h1>
+          <p className="hero-deck">
+            Sixty years. Two world wars. A lifetime spent building the commander who could turn an army north in winter—and a record too complicated for the legend alone.
           </p>
-          <div className="hero-actions reveal r4">
-            <a className="button button-primary" href="#story">Enter the dossier <span>↓</span></a>
-            <a className="button button-ghost" href="#record">Legend vs. record</a>
+          <div className="hero-actions">
+            <a className="button button-primary" href="#story-start">Begin in 1885 <span aria-hidden="true">↓</span></a>
+            <a className="button button-secondary" href="#life-timeline">Open the timeline</a>
           </div>
         </div>
 
-        <figure className="hero-portrait reveal r2">
-          <div className="portrait-frame">
-            <Image
-              src={assetPath("/archive/patton-hero.jpg")}
-              alt="Lieutenant General George S. Patton in uniform and three-star helmet"
-              width={994}
-              height={1280}
-              priority
-              unoptimized
-            />
-            <div className="portrait-scan" />
-          </div>
-          <figcaption>
-            <span>FILE PHOTO / U.S. ARMY</span>
-            <span>LT. GEN. · 1943</span>
-          </figcaption>
+        <figure className="hero-portrait">
+          <Image
+            src={assetPath("/archive/patton-hero.webp")}
+            alt="Lieutenant General George S. Patton in uniform wearing his distinctive helmet"
+            width={900}
+            height={1159}
+            priority
+            sizes="(max-width: 767px) 86vw, 48vw"
+            unoptimized
+          />
+          <div className="portrait-scan" aria-hidden="true" />
+          <figcaption><span>U.S. ARMY / ARCHIVAL PORTRAIT</span><span>FILE 01 · COMMAND</span></figcaption>
         </figure>
 
-        <aside className="hero-index reveal r4" aria-label="Quick facts">
-          <StarLine />
+        <aside className="hero-ledger" aria-label="Patton summary">
+          <span className="hero-stars" aria-label="Four-star general">★★★★</span>
           <dl>
             <div><dt>Born</dt><dd>San Gabriel, California</dd></div>
-            <div><dt>Service</dt><dd>1909—1945</dd></div>
-            <div><dt>Final rank</dt><dd>General</dd></div>
-            <div><dt>Commands</dt><dd>II Corps · Seventh · Third</dd></div>
+            <div><dt>Active service</dt><dd>1909—1945</dd></div>
+            <div><dt>Combat</dt><dd>Mexico · WWI · WWII</dd></div>
+            <div><dt>Final command</dt><dd>Fifteenth U.S. Army</dd></div>
           </dl>
-          <Source href={sources.timeline} label="Chronology" />
+          <SourceLink id="loc-timeline" label="Verified chronology" />
         </aside>
 
-        <div className="hero-scroll" aria-hidden="true">
-          <span>Scroll to advance</span><i />
-        </div>
+        <div className="hero-axis" aria-hidden="true"><span>CALIFORNIA</span><i /><span>LUXEMBOURG</span></div>
       </section>
 
-      <section className="thesis" aria-labelledby="thesis-title">
-        <p className="section-code">ORIENTATION / READ THIS FIRST</p>
-        <div className="thesis-grid">
-          <h2 id="thesis-title">The helmet was real.<br />So was the homework.</h2>
-          <div className="thesis-copy">
-            <p>
-              The movie image—polished helmet, ivory-handled pistols, profanity—is only the outer shell.
-              Patton’s battlefield instinct grew from decades of study, training, map problems, fencing,
-              riding, experiments with engines, and ruthless self-critique.
-            </p>
-            <p>
-              This is the story of both men: the commander who manufactured a legend to move soldiers,
-              and the complicated human being the legend can hide.
-            </p>
-          </div>
-          <div className="thesis-stamp" aria-hidden="true">
-            <span>NOT A SAINT</span><strong>NOT A MYTH</strong><span>A COMMANDER</span>
-          </div>
+      <section className="orientation" id="story-start" aria-labelledby="orientation-title">
+        <div className="orientation-title">
+          <p className="micro-label">ORIENTATION / BEFORE THE LEGEND</p>
+          <h2 id="orientation-title">The helmet was real.<br />So was the homework.</h2>
         </div>
+        <div className="orientation-copy">
+          <p className="lead">Patton looked spontaneous because he rehearsed obsessively. Maps, fencing, riding, staff studies, poetry, engines, doctrine, diaries, and decades of training sat behind the battlefield instinct.</p>
+          <p>He also built a public character powerful enough to move soldiers and obscure the private man. This story keeps both in view: the preparation and the performance, the achievement and the harm, the commander and the army that made command real.</p>
+        </div>
+        <PersonaArchive />
       </section>
 
-      <section className="story" id="story" aria-label="The life of George S. Patton">
-        <div className="story-rail" aria-hidden="true"><span /></div>
+      <section className="timeline-section" id="life-timeline" aria-labelledby="timeline-title">
+        <header className="section-intro">
+          <p className="micro-label">60 YEARS / 28 DEFINING MOMENTS</p>
+          <h2 id="timeline-title">A life under pressure</h2>
+          <p>Filter the chronology, or follow every formation, battle, command, failure, and reinvention from San Gabriel to Luxembourg.</p>
+        </header>
+        <TimelineExplorer />
+      </section>
 
-        <article className="chapter chapter-origin" id="origins">
-          <div className="chapter-meta">
-            <span className="chapter-no">01</span>
-            <p>FORMATION<br />1885—1916</p>
-          </div>
-          <div className="chapter-body">
-            <p className="eyebrow">San Gabriel → West Point → Stockholm</p>
-            <h2>He rehearsed greatness<br />before he had earned it.</h2>
-            <div className="chapter-columns">
-              <p className="lead">
-                Born on November 11, 1885, into a California family steeped in military memory,
-                Patton grew up measuring himself against heroes. He spent a year at VMI, entered
-                West Point in 1904, repeated his first year after academic trouble, and graduated in 1909.
-              </p>
-              <div className="body-copy">
-                <p>
-                  At twenty-six he represented the United States in the first Olympic modern pentathlon.
-                  He finished fifth—after a disputed shooting result—and then studied swordsmanship in
-                  France. His thrusting cavalry saber design became the U.S. Model 1913.
-                </p>
-                <div className="inline-sources">
-                  <Source href={sources.timeline} />
-                  <Source href={sources.olympics} label="Olympic record" />
-                </div>
-              </div>
+      <div className="story-sequence">
+        <section className="life-chapter chapter-paper" id="inheritance" aria-labelledby="inheritance-title">
+          <ChapterHead index={0} eyebrow="SAN GABRIEL, CALIFORNIA" title={<span id="inheritance-title">The ancestors<br />in the room</span>} deck="Before George Patton commanded soldiers, dead warriors commanded his imagination." />
+          <div className="chapter-layout">
+            <div className="narrative-column">
+              <p className="lead">George Smith Patton Jr. was born on November 11, 1885, into a family that kept military memory close. Portraits, weapons, names, and stories of Confederate relatives gave warfare the glow of inheritance long before the boy understood its cost.</p>
+              <p>He grew up on the family’s Lake Vineyard estate near San Gabriel, riding early, listening to heroic literature, and absorbing history orally. Formal schooling came harder. The documentary record establishes academic difficulty; later biographers have suggested dyslexia, but no modern diagnosis can be made across a century.</p>
+              <p>His father, George Sr., encouraged the historical imagination. His sister Anne—“Nita”—shared the protected California childhood. Privilege gave Patton time, horses, tutors, travel, and confidence; it also enclosed him in a family mythology he would spend the rest of his life trying to inhabit.</p>
             </div>
-
-            <div className="origin-ledger" aria-label="Early career milestones">
-              <div><strong>1909</strong><span>West Point graduate</span></div>
-              <div><strong>1912</strong><span>5th · modern pentathlon</span></div>
-              <div><strong>1913</strong><span>“Patton saber” adopted</span></div>
-              <div><strong>1916</strong><span>Pershing’s Mexico expedition</span></div>
-            </div>
-
-            <div className="private-file">
-              <div>
-                <p className="eyebrow">THE PRIVATE FILE</p>
-                <h3>Beatrice, letters, and the life behind the uniform</h3>
-              </div>
-              <p>
-                Patton married Beatrice Banning Ayer in 1910. Their marriage, three children, and a lifetime
-                of unusually candid letters formed the private counterweight to his public performance.
-                Those letters show ambition and tenderness, tactical analysis and insecurity—often on the same page.
-              </p>
-              <p>
-                He also wrote poetry, read military history compulsively, and believed he had lived as a warrior
-                in earlier ages. The theatricality was sincere: Patton did not merely play a part for others;
-                he organized his own identity around it.
-              </p>
-              <Source href={sources.diaries} label="Family papers & diaries" />
-            </div>
-
-            <aside className="field-note">
-              <span className="note-label">FIELD NOTE / THE MOTOR AGE ARRIVES</span>
-              <p>
-                In Mexico, Lieutenant Patton used Dodge touring cars to lead a raid against men tied to
-                Pancho Villa. The episode was small, violent, and revealing: he already saw speed as a weapon.
-              </p>
-              <Source href={sources.mexico} label="Campaign history" />
+            <aside className="inheritance-board" aria-label="Family inheritance">
+              <span className="board-title">THE FAMILY STORY</span>
+              <div><strong>George S. Patton Sr.</strong><p>Father, lawyer, political figure, keeper of family memory</p></div>
+              <div><strong>George H. Smith</strong><p>Step-grandfather, Confederate veteran, storyteller of New Market</p></div>
+              <div><strong>Anne “Nita” Patton</strong><p>Younger sister and lifelong correspondent</p></div>
+              <blockquote>Military greatness began as a story he inherited. Self-invention began when he decided the story must become destiny.</blockquote>
             </aside>
           </div>
-        </article>
+          <RecordCheck title="Difficulty is documented. Diagnosis is not.">
+            <p>Patton struggled with reading, spelling, and mathematics, and later repeated his first year at West Point. Describe the evidence; do not turn retrospective speculation into medical fact.</p>
+            <SourceLink id="loc-papers" label="Family papers & finding aid" />
+          </RecordCheck>
+          <div className="evidence-row"><EvidenceCard id="loc-timeline" /><EvidenceCard id="loc-papers" /></div>
+        </section>
 
-        <article className="chapter chapter-tanks" id="tanks">
-          <div className="chapter-meta">
-            <span className="chapter-no">02</span>
-            <p>TRANSFORMATION<br />1917—1939</p>
+        <section className="life-chapter chapter-cadet" id="officer" aria-labelledby="officer-title">
+          <ChapterHead index={1} eyebrow="VMI → WEST POINT → STOCKHOLM" title={<span id="officer-title">He built the officer<br />before the command.</span>} deck="Failure, repetition, marriage, competition, and a sword designed for a vanishing kind of war." />
+          <div className="cadet-grid">
+            <div className="cadet-copy">
+              <h3>Five years for a four-year academy</h3>
+              <p>After a year at Virginia Military Institute, Patton entered West Point in 1904. Academic failure forced him to repeat his plebe year. He answered by turning discipline into self-construction: drill, athletics, riding, fencing, and relentless comparison with classmates. He graduated in 1909 and chose cavalry.</p>
+              <p>At Fort Myer he reentered the world of Beatrice Banning Ayer, whom he had known since childhood. They married in 1910. Their three children—Beatrice, Ruth Ellen, and George—made a family life that coexisted uneasily with postings, danger, and his hunger for distinction. Beatrice was not merely the general’s wife; she was confidante, archivist, editor, and the person to whom he sent his least guarded record.</p>
+            </div>
+            <div className="olympic-board" aria-label="Patton's 1912 Olympic modern pentathlon result">
+              <div className="olympic-head"><span>STOCKHOLM / 1912</span><strong>5th</strong><small>OVERALL</small></div>
+              <ol>
+                <li><span>01</span><strong>Pistol</strong><i style={{ width: "55%" }} /></li>
+                <li><span>02</span><strong>Swimming</strong><i style={{ width: "72%" }} /></li>
+                <li><span>03</span><strong>Fencing</strong><i style={{ width: "83%" }} /></li>
+                <li><span>04</span><strong>Riding</strong><i style={{ width: "93%" }} /></li>
+                <li><span>05</span><strong>Running</strong><i style={{ width: "76%" }} /></li>
+              </ol>
+              <p>Patton said a pistol round passed through an earlier hole. Judges scored a miss. The official result remained fifth.</p>
+              <SourceLink id="olympics" label="Official Olympic account" />
+            </div>
           </div>
-          <div className="chapter-body">
-            <figure className="chapter-photo tank-photo">
-              <Image
-                src={assetPath("/archive/patton-tank.jpg")}
-                alt="George Patton standing near an M2 light tank in North Africa"
-                width={1279}
-                height={1600}
-                unoptimized
-              />
-              <figcaption>MECHANIZATION / THE OLD CAVALRYMAN EMBRACES THE ENGINE</figcaption>
+          <div className="saber-feature">
+            <span className="saber-mark" aria-hidden="true">1913</span>
+            <div><p className="micro-label">OBJECT / MODEL 1913 CAVALRY SABER</p><h3>The last sword points toward the future.</h3></div>
+            <p>After competing in Stockholm, Patton studied swordsmanship at Saumur. His straight, thrusting cavalry saber rejected romantic slashing for a direct, technical attack. It was adopted just as machine guns, wire, and engines were making mounted shock action obsolete.</p>
+          </div>
+          <div className="evidence-row"><EvidenceCard id="olympics" /><EvidenceCard id="museum" /></div>
+        </section>
+
+        <section className="life-chapter chapter-mexico" id="mexico" aria-labelledby="mexico-title">
+          <ChapterHead index={2} eyebrow="PERSHING’S PUNITIVE EXPEDITION" title={<span id="mexico-title">Speed enters<br />the story.</span>} deck="On the Mexican border, cavalry met the motor age—and a young lieutenant discovered publicity." />
+          <div className="photo-narrative">
+            <figure className="archive-photo mexico-photo">
+              <Image src={assetPath("/archive/patton-mexico.webp")} alt="Pershing, Patton, and other U.S. officers at field headquarters near Casas Grandes, Mexico, in 1916" width={1400} height={1038} sizes="(max-width: 767px) 100vw, 58vw" unoptimized />
+              <figcaption><span>CASAS GRANDES, MEXICO · 1916</span><span>LIBRARY OF CONGRESS · LC-USZ62-114561</span></figcaption>
             </figure>
-            <div className="chapter-text-overlay">
-              <p className="eyebrow">France, 1917</p>
-              <h2>The cavalryman<br />climbs into a tank.</h2>
-              <p className="lead">
-                Patton became the first officer detailed to the new American Tank Corps in France,
-                organized the light tank school at Langres, and led the 1st Provisional Tank Brigade
-                at Saint-Mihiel and in the Meuse-Argonne.
-              </p>
-              <p>
-                On September 26, 1918, he was badly wounded while moving forward with his tanks near
-                Cheppy. The wound became part of his legend. The larger lesson was more important:
-                armor worked only when crews, infantry, artillery, fuel, maintenance, and command moved together.
-              </p>
-              <Source href={sources.meuse} label="WWI record" />
+            <div className="photo-copy">
+              <p className="lead">After Pancho Villa’s raid on Columbus, New Mexico, Brigadier General John J. Pershing led an expedition into Mexico. Patton joined his headquarters and pressed for something to do.</p>
+              <p>On May 14, 1916, a fifteen-man detail in three Dodge touring cars approached San Miguel Ranch during a forage mission. A firefight killed three Villistas, including Colonel Julián Cárdenas. Patton returned with bodies lashed to the cars—a violent episode that newspapers turned into a career-making story.</p>
+              <p>The scale was small. The lesson was durable: engines could extend a commander’s reach, surprise an enemy, and manufacture speed—provided fuel, roads, navigation, and maintenance kept pace.</p>
+              <SourceLink id="mexican-expedition" label="Official campaign history" />
             </div>
+          </div>
+          <RecordCheck title="Not automatically “the first motorized attack.”">
+            <p>The automobiles and the fight are documented. The familiar superlative varies across retellings and definitions, so this account describes what happened without turning a disputed label into fact.</p>
+          </RecordCheck>
+          <div className="evidence-row"><EvidenceCard id="mexican-expedition" /><EvidenceCard id="mexico-photo" /></div>
+        </section>
 
-            <div className="interwar-panel">
+        <section className="life-chapter chapter-wwi" id="tanks" aria-labelledby="tanks-title">
+          <ChapterHead index={3} eyebrow="FRANCE / THE AMERICAN TANK CORPS" title={<span id="tanks-title">The cavalryman<br />climbs into a tank.</span>} deck="A new weapon mattered only if an organization could keep it moving." />
+          <div className="wwi-stage">
+            <figure className="archive-photo wwi-photo">
+              <Image src={assetPath("/archive/patton-wwi.webp")} alt="Lieutenant Colonel George S. Patton beside a French Renault FT tank in 1918" width={1400} height={1115} sizes="(max-width: 767px) 100vw, 64vw" unoptimized />
+              <figcaption><span>PATTON & RENAULT FT · SUMMER 1918</span><span>U.S. ARMY SIGNAL CORPS · NARA 55195274</span></figcaption>
+            </figure>
+            <div className="wwi-copy">
+              <p className="lead">In France, Patton asked for tanks. He organized the light tank school at Langres and commanded the 304th Tank Brigade under Tank Corps chief Samuel Rockenbach.</p>
+              <p>At Saint-Mihiel, Renault FTs moved with the American attack. At Meuse–Argonne on September 26, Patton advanced on foot near Cheppy as tanks stalled and infantry hesitated. A machine-gun bullet struck his thigh. Sergeant Joe Angelo dragged him into a shell hole, dressed the wound, and stayed under fire. Angelo received the Distinguished Service Cross.</p>
+              <p>The legend would center the wounded officer. The system tells the larger truth: Sereno Brett and other tank officers, crews, mechanics, infantry, artillery, supply columns, and men like Angelo made armor possible.</p>
+            </div>
+          </div>
+          <div className="systems-board" aria-label="Systems needed to move a World War I tank unit">
+            <div><strong>FUEL</strong><span>Range ends when supply does</span></div>
+            <div><strong>REPAIR</strong><span>Tracks and engines fail</span></div>
+            <div><strong>INFANTRY</strong><span>Protection and exploitation</span></div>
+            <div><strong>ARTILLERY</strong><span>Suppresses the defense</span></div>
+            <div><strong>SIGNALS</strong><span>Primitive, fragile command</span></div>
+            <div><strong>CREWS</strong><span>Heat, fumes, courage, training</span></div>
+          </div>
+          <RecordCheck title="Meuse–Argonne, not Saint-Mihiel.">
+            <p>Patton was wounded on September 26, 1918, during the opening of Meuse–Argonne. Saint-Mihiel had begun two weeks earlier. The distinction matters because the campaigns imposed different problems.</p>
+          </RecordCheck>
+          <div className="evidence-row"><EvidenceCard id="meuse" /><EvidenceCard id="nara-file" /></div>
+        </section>
+
+        <section className="life-chapter chapter-interwar" id="apprenticeship" aria-labelledby="apprenticeship-title">
+          <ChapterHead index={4} eyebrow="THE YEARS POPULAR MEMORY SKIPS" title={<span id="apprenticeship-title">The twenty-year<br />rehearsal.</span>} deck="Natural genius makes a good movie. The archive shows a compulsive student waiting for history to need him." />
+          <div className="desk-grid">
+            <article className="desk-file file-family">
+              <span>FILE A / PRIVATE LIFE</span><h3>Beatrice, children, horses, faith</h3>
+              <p>Family letters carried practical news and strategic argument. Patton wrote poetry, hunted, played polo hard, photographed his travels, read history compulsively, and treated reincarnation as a sincere personal cosmology. He believed earlier warrior lives placed him inside history’s repeating pattern.</p>
+            </article>
+            <article className="desk-file file-school">
+              <span>FILE B / PROFESSIONAL STUDY</span><h3>Leavenworth, Carlisle, Hawaii</h3>
+              <p>Command and General Staff School and the Army War College forced intuition into staff method. In Hawaii, his 1937 paper on surprise considered a Japanese attack—not a precise prophecy of Pearl Harbor, but evidence that he practiced thinking like an enemy.</p>
+            </article>
+            <article className="desk-file file-gallipoli">
+              <span>FILE C / STAFF STUDY</span><h3>Gallipoli on paper</h3>
+              <p>Patton analyzed the failed Dardanelles campaign as a problem of planning, command, terrain, naval support, and lost tempo. The fascination with amphibious operations would matter when he received the Western Task Force in 1942.</p>
+            </article>
+            <article className="desk-file file-bonus">
+              <span>FILE D / 28 JUL 1932</span><h3>The Bonus Army</h3>
+              <p>As executive officer of 3rd Cavalry elements, Patton participated when federal troops drove World War I veterans from Washington with cavalry, tear gas, fixed bayonets, and tanks. Joe Angelo—the soldier who had helped save him in 1918—was among the veterans.</p>
+              <SourceLink id="bonus-army" label="National Park Service account" />
+            </article>
+          </div>
+          <blockquote className="chapter-quote">
+            <span>THE USEFUL CORRECTION</span>
+            <p>He was not a lonely prophet inventing armored warfare. He was an unusually intense participant in a generation of officers trying to understand mechanization.</p>
+          </blockquote>
+          <div className="evidence-row"><EvidenceCard id="loc-papers" /><EvidenceCard id="bonus-army" /></div>
+        </section>
+
+        <section className="life-chapter chapter-desert" id="armored-force" aria-labelledby="armored-title">
+          <ChapterHead index={5} eyebrow="LOUISIANA → FORT KNOX → THE MOJAVE" title={<span id="armored-title">Making an<br />armored army.</span>} deck="Before Patton could move an army across Europe, hundreds of thousands of soldiers had to learn how movement worked." />
+          <div className="desert-stage">
+            <figure className="archive-photo desert-photo">
+              <Image src={assetPath("/archive/patton-desert.webp")} alt="Major General George S. Patton at Camp Iron Mountain in the Desert Training Center in 1942" width={1000} height={1273} sizes="(max-width: 767px) 88vw, 38vw" unoptimized />
+              <figcaption><span>CAMP IRON MOUNTAIN · 1942</span><span>BLM CALIFORNIA · CC BY 2.0</span></figcaption>
+            </figure>
+            <div className="desert-copy">
+              <p className="lead">Patton rose from colonel to major general in less than three years. He commanded the 2nd Armored Division in the 1941 Louisiana maneuvers, where enormous formations tested radio nets, traffic control, bridges, maintenance, combined arms, and commanders.</p>
+              <p>In early 1942 he established the Desert Training Center in the Mojave. Camp Young was deliberately austere. Heat, dust, snakes, distance, and mechanical failure were part of the curriculum. The landscape became a laboratory for doctrine and equipment—and suffered scars still visible today.</p>
+              <p>The general’s theater now had a practical purpose. Inspections, distinctive dress, speeches, and profanity communicated one expectation: hardship was normal and movement must continue. Yet the institution was collective. More than a million troops eventually trained across the wider California–Arizona maneuver area under several commanders.</p>
+            </div>
+            <div className="desert-metrics">
+              <div><strong>18,000</strong><span>square miles in the expanded training area</span></div>
+              <div><strong>1M+</strong><span>soldiers trained there over the war</span></div>
+              <div><strong>14</strong><span>weeks in the proposed corps training cycle</span></div>
+            </div>
+          </div>
+          <div className="evidence-row"><EvidenceCard id="maneuvers" /><EvidenceCard id="desert" /></div>
+        </section>
+
+        <section className="objects-section" aria-labelledby="objects-title">
+          <header className="section-intro split-intro">
+            <div><p className="micro-label">OBJECTS OF A LIFE / SIX SURVIVING WITNESSES</p><h2 id="objects-title">The material Patton</h2></div>
+            <p>Objects are evidence, not decoration. Open each file to see what survives, what it means, and where the record lives.</p>
+          </header>
+          <ObjectsStrip />
+        </section>
+
+        <section className="life-chapter chapter-mediterranean" id="mediterranean" aria-labelledby="mediterranean-title">
+          <ChapterHead index={6} eyebrow="MOROCCO → TUNISIA → SICILY" title={<span id="mediterranean-title">Victory, rivalry,<br />and abuse.</span>} deck="Combat validated his preparation—and exposed the danger inside his certainty." />
+          <div className="med-lead">
+            <p className="lead">On November 8, 1942, Patton’s Western Task Force landed around Casablanca. It was an amphibious command unlike any he had held. Vichy French resistance ended after three days, and the untested American Army had entered the European war.</p>
+            <p>After the February defeat at Kasserine, Patton took II Corps on March 6. He imposed standards, pushed headquarters forward, and helped restore confidence. He held the corps for about six weeks; Omar Bradley succeeded him and led it through the final Tunisian fighting. “Patton won North Africa” is a legend built by compressing the campaign.</p>
+          </div>
+          <div className="sicily-split">
+            <article className="sicily-victory">
+              <span>10 JUL—17 AUG 1943</span><h3>Sicily: the fast campaign</h3>
+              <p>Seventh Army landed under a violent Mediterranean wind, protected the Allied flank, captured Palermo on July 22, and moved east. Patton entered Messina on August 17 as the Axis evacuation concluded. About 60,000 German troops escaped across the strait with much of their equipment.</p>
+              <p>Alexander, Montgomery, Bradley, Truscott, Keyes, Hube, naval forces, and air power belong inside the story. Rivalry sharpened movement, but it did not make the campaign a two-man race.</p>
+              <SourceLink id="sicily" label="Official Sicily history" />
+            </article>
+            <div className="case-stack">
+              <article className="case-file"><header><span>CASE 01</span><time>3 & 10 AUG</time></header><h3>Charles Kuhl and Paul Bennett</h3><p>Patton struck and berated two hospitalized soldiers in separate incidents. Their recorded conditions were not identical and should not be flattened into one modern diagnosis. Both were vulnerable men under his authority. Eisenhower rebuked Patton and ordered apologies.</p><strong>Command failure: abuse, stigma, and loss of control.</strong></article>
+              <article className="case-file"><header><span>CASE 02</span><time>14 JUL</time></header><h3>Biscari</h3><p>Members of the 180th Infantry killed more than seventy prisoners in two episodes. Sergeant Horace West was convicted; Captain John Compton was acquitted after a court accepted his account of interpreting Patton’s rhetoric as orders.</p><strong>Command lesson: words travel farther than intent.</strong><SourceLink id="biscari" label="Army legal history" /></article>
+            </div>
+          </div>
+          <div className="evidence-row"><EvidenceCard id="wwii-biography" /><EvidenceCard id="biscari" /></div>
+        </section>
+
+        <section className="operations-section" id="campaign-atlas" aria-labelledby="atlas-title">
+          <header className="section-intro split-intro">
+            <div><p className="micro-label">OPERATIONS TABLE / KEYBOARD & TOUCH READY</p><h2 id="atlas-title">Follow the velocity</h2></div>
+            <p>Select an operation. The route matters—but so do the problem, method, result, and human limit behind every arrow on the map.</p>
+          </header>
+          <CampaignExplorer />
+          <noscript><p className="noscript-note">JavaScript is off. The complete campaign record remains available in the chronological chapters and the reading room below.</p></noscript>
+        </section>
+
+        <section className="life-chapter chapter-third" id="third-army" aria-labelledby="third-army-title">
+          <ChapterHead index={7} eyebrow="FORTITUDE → FRANCE → LORRAINE" title={<span id="third-army-title">The ghost and<br />the machine.</span>} deck="His reputation deceived an enemy. His staff and soldiers turned reputation into velocity." />
+          <div className="fortitude-grid">
+            <div className="fortitude-copy">
+              <p className="micro-label">THE PHANTOM COMMAND / FUSAG</p><h3>A reputation used as a signal</h3>
+              <p>After the hospital scandal and an April 1944 speech at Knutsford created another political crisis, Patton remained conspicuous in England. Allied deception presented him as commander of the fictitious First U.S. Army Group aimed at Calais.</p>
+              <p>German belief did not rest on Patton alone. Controlled agents, invented radio traffic, geography, reconnaissance evidence, and German assumptions formed an entire system. His reputation made one especially persuasive piece.</p>
+            </div>
+            <figure className="archive-photo france-photo">
+              <Image src={assetPath("/archive/patton-france.jpg")} alt="Patton speaking with an American soldier in France in August 1944" width={1224} height={901} sizes="(max-width: 767px) 100vw, 50vw" unoptimized />
+              <figcaption><span>FRANCE · 25 AUG 1944</span><span>U.S. ARMY SIGNAL CORPS</span></figcaption>
+            </figure>
+          </div>
+
+          <div className="velocity-copy">
+            <p className="lead">Third Army became operational on August 1. After Cobra broke the German front, its columns passed through Avranches, struck into Brittany, and raced east across France. The visible commander set direction and tempo. The machine beneath him made those words physical.</p>
+          </div>
+          <div className="command-system" aria-label="People and systems behind Third Army's advance">
+            <article><span>CHIEF OF STAFF</span><h3>Hobart Gay</h3><p>Turned Patton’s intent into synchronized orders and staff action.</p></article>
+            <article><span>INTELLIGENCE</span><h3>Oscar Koch</h3><p>Read enemy capacity without simply echoing the commander’s optimism.</p></article>
+            <article><span>ARMOR</span><h3>Gaffey · Walker · Wood</h3><p>Corps and division leaders converted open flanks into movement.</p></article>
+            <article><span>AIR</span><h3>Otto Weyland</h3><p>XIX Tactical Air Command built a close air-ground partnership.</p></article>
+            <article><span>ROADS & FUEL</span><h3>Drivers · MPs · mechanics</h3><p>Convoys, traffic control, repair, and bridging kept tempo from collapsing.</p></article>
+            <article><span>THE FIGHTING</span><h3>Infantry · armor · artillery</h3><p>The advance was measured in exhaustion, casualties, and repeated contact.</p></article>
+          </div>
+
+          <div className="lorraine-file">
+            <div><p className="micro-label">DEEP FILE / SEP—DEC 1944</p><h3>Where speed met friction</h3></div>
+            <p>Third Army did not stop for one missing gasoline can. Early fuel scarcity mattered, and Allied priorities shifted north, but critical fuel pressure eased in early September. Rain, mud, ammunition, long supply lines, German recovery, rivers, forests, and the fortress ring around Metz all imposed friction.</p>
+            <p>Arracourt demonstrated mobile combined arms against German armored counterattack. Fort Driant demonstrated the opposite: a costly direct assault against prepared fortifications that Patton’s army could not quickly solve. Metz fell in November. The campaign had become the grinding war that August’s arrows concealed.</p>
+            <SourceLink id="lorraine" label="Read The Lorraine Campaign" />
+          </div>
+          <div className="evidence-row"><EvidenceCard id="third-army" /><EvidenceCard id="lorraine" /></div>
+        </section>
+
+        <section className="life-chapter chapter-victory" id="victory" aria-labelledby="victory-title">
+          <ChapterHead index={8} eyebrow="ARDENNES → RHINE → OHRDRUF → PILSEN" title={<span id="victory-title">The turn north—<br />and the final advance.</span>} deck="Patton’s most famous promise was made in minutes and prepared over days, years, and an entire staff system." />
+          <div className="bastogne-intro">
+            <p className="lead">When Eisenhower asked what Third Army could do, Patton answered with startling confidence. The answer was not magic. Oscar Koch had warned that the German situation was dangerous; staff officers had already studied northward options. What followed was still extraordinary: an army disengaged, pivoted, and attacked in winter.</p>
+            <SourceLink id="ardennes" label="Official Ardennes history" />
+          </div>
+          <BastogneStepper />
+
+          <div className="collective-section">
+            <header><p className="micro-label">AN ARMY MOVED WITH HIM / NEVER ONE MAN</p><h3>Four voices inside the advance</h3></header>
+            <div className="collective-grid">
+              <article><span>BLACK PANTHERS</span><h4>761st Tank Battalion</h4><p>Colonel Paul Bates’s segregated battalion entered combat in November 1944 and fought for 183 days. Ruben Rivers received the Medal of Honor posthumously; Warren Crecy became one of the unit’s most celebrated tankers. Their service belongs inside Third Army’s story, not beside it.</p><SourceLink id="761st" label="761st unit history" /></article>
+              <article><span>BASTOGNE DEFENDERS</span><h4>101st & 10th Armored</h4><p>Airborne infantry, Combat Command B, artillery, engineers, tank destroyers, medics, and separated units denied the road network while relief forces fought toward them.</p></article>
+              <article><span>THE RELIEF COLUMN</span><h4>4th Armored Division</h4><p>Creighton Abrams’s tankers made contact on December 26 after days of difficult fighting. The corridor remained contested.</p></article>
+              <article><span>THE LIFELINE</span><h4>Drivers, mechanics, engineers</h4><p>A 125-mile winter road movement demanded fuel, route discipline, bridge work, recovery vehicles, maintenance, and men who did not appear in conference-room legend.</p></article>
+            </div>
+          </div>
+
+          <div className="endgame-grid">
+            <article className="endgame-card"><span>22—23 MAR 1945</span><h3>Oppenheim</h3><p>Third Army crossed the Rhine south of Mainz and expanded the bridgehead. The familiar photograph of Patton at a pontoon bridge belongs to March 24, 1945—not 1944.</p></article>
+            <article className="endgame-card danger"><span>26—28 MAR 1945</span><h3>Task Force Baum</h3><p>Patton sent a small armored force toward Hammelburg, where his son-in-law John Waters was imprisoned. The force was destroyed as an effective unit. Patton later offered wider operational reasons, but the family connection created an unmistakable conflict.</p><SourceLink id="baum" label="Army staff ride" /></article>
+            <article className="endgame-card dark"><span>4 & 12 APR 1945</span><h3>Ohrdruf</h3><p>Third Army soldiers liberated the first Nazi concentration camp reached by U.S. troops. Patton toured the camp with Eisenhower and Bradley and ordered nearby Germans to confront what had been done.</p></article>
+            <article className="endgame-card"><span>8 MAY 1945</span><h3>Victory</h3><p>Third Army reached Austria and Pilsen before the halt. Its own victory order reported 281 days of combat and vast totals; those figures are wartime claims, not immutable measurements.</p></article>
+          </div>
+          <div className="reported-stats">
+            <article><span>REPORTED FIGURE</span><strong>281</strong><p>days of combat in Third Army’s final order</p></article>
+            <article><span>OFFICIAL CREDITS</span><strong>5</strong><p>ETO campaigns: Normandy, Northern France, Rhineland, Ardennes-Alsace, Central Europe</p></article>
+            <article><span>SYSTEM SCALE</span><strong>24</strong><p>major rivers claimed crossed in the victory order</p></article>
+          </div>
+          <div className="evidence-row"><EvidenceCard id="ardennes" /><EvidenceCard id="baum" /><EvidenceCard id="761st" /></div>
+        </section>
+
+        <section className="life-chapter chapter-after" id="after" aria-labelledby="after-title">
+          <ChapterHead index={9} eyebrow="OCCUPATION → HEIDELBERG → LUXEMBOURG" title={<span id="after-title">After the guns,<br />the reckoning.</span>} deck="The war ended. Patton could not turn battlefield certainty into moral clarity for the peace." />
+          <div className="occupation-grid">
+            <article><span>01 / ADMINISTRATION</span><h3>Denazification</h3><p>Third Army’s military government retained former Nazi Party members in some posts and administered denazification weakly. Patton regarded many nominal members as practical officials; occupation policy demanded a sharper break.</p></article>
+            <article><span>02 / PUBLIC TRIGGER</span><h3>September 22 press conference</h3><p>Asked about Nazis in government, Patton compared the question to partisan affiliation in the United States. The remarks crystallized Eisenhower’s loss of confidence. Lucian Truscott assumed Third Army on October 5.</p></article>
+            <article><span>03 / PRIVATE RECORD</span><h3>The 1945 diary</h3><p>His diary used openly antisemitic and racist language about Jewish displaced persons. These private entries expose worldview; they were not themselves the public event that precipitated his removal.</p><SourceLink id="postwar-diary" label="Read the diary pages" /></article>
+            <article><span>04 / FINAL COMMAND</span><h3>Fifteenth Army</h3><p>Patton moved to a headquarters focused on writing the war’s history. He considered resignation and remained restless, politically reckless, and uncertain about life outside command.</p></article>
+          </div>
+
+          <div className="death-stage">
+            <div className="death-copy">
+              <p className="micro-label">9—24 DECEMBER 1945</p>
+              <time>21 · XII · 1945</time>
+              <h3>The warrior’s body becomes vulnerable.</h3>
+              <p>On December 9, Patton’s Cadillac collided with an Army truck near Mannheim. The low-speed crash fractured and dislocated cervical vertebrae, leaving him paralyzed. Beatrice reached the Heidelberg hospital. He died on December 21, age sixty.</p>
+              <p>Three days later he was buried at Luxembourg American Cemetery according to his wish to lie among soldiers of Third Army. Heavy visitation later led to the grave’s relocation to the head of the plots. The marker is the same white stone form as the others.</p>
+              <div><SourceLink id="funeral" label="Funeral record" /><SourceLink id="grave" label="Cemetery history" /></div>
+            </div>
+            <figure className="archive-photo grave-photo">
+              <Image src={assetPath("/archive/patton-grave.webp")} alt="General George S. Patton's grave at Luxembourg American Cemetery" width={1400} height={1050} sizes="(max-width: 767px) 100vw, 48vw" unoptimized />
+              <figcaption><span>LUXEMBOURG AMERICAN CEMETERY</span><span>STEPHANE JEANMART · PUBLIC DOMAIN</span></figcaption>
+            </figure>
+          </div>
+
+          <div className="afterlife-section" id="legacy">
+            <header><p className="micro-label">1970 / HISTORY BECOMES MEMORY</p><h3>Three Pattons survive.</h3></header>
+            <div className="three-pattons">
+              <article><span>I</span><h4>The commander</h4><p>A master of preparation, morale, pursuit, and operational tempo—most effective when movement could compound enemy collapse.</p></article>
+              <article><span>II</span><h4>The self-creation</h4><p>Helmet, pistols, language, uniform, prayer, poetry, and a warrior cosmology deliberately organized into public authority.</p></article>
+              <article><span>III</span><h4>The movie</h4><p>George C. Scott’s performance fused the first two into an unforgettable folk hero and became many viewers’ only Patton.</p></article>
+            </div>
+            <div className="film-record">
+              <div className="film-title"><span>THE FILM</span><strong>PATTON</strong><small>1970 / 7 ACADEMY AWARDS</small></div>
               <div>
-                <span className="panel-number">21</span>
-                <p>years between wars</p>
+                <article><span>ON SCREEN</span><p>The opening speech appears to be one event.</p><span>IN THE ARCHIVE</span><p>It is a composite assembled from speeches and sayings.</p></article>
+                <article><span>ON SCREEN</span><p>A lone genius bends history through will.</p><span>IN THE ARCHIVE</span><p>Staff, logistics, air power, allies, and soldiers made velocity possible.</p></article>
+                <article><span>ON SCREEN</span><p>Contradiction becomes charismatic drama.</p><span>IN THE ARCHIVE</span><p>The assaulted soldiers, prisoners, and displaced people bore real consequences.</p></article>
               </div>
-              <div>
-                <h3>The long preparation</h3>
-                <p>
-                  In an underfunded peacetime Army, Patton returned to cavalry, attended staff schools,
-                  wrote on surprise and mechanization, and studied alongside Dwight Eisenhower. He was not
-                  a lonely prophet inventing armored warfare—but he was among the officers who kept asking
-                  how mobility could break open a modern battlefield.
-                </p>
-              </div>
-              <blockquote>
-                <span>THE USEFUL CORRECTION</span>
-                “Natural genius” makes a good movie. The archive shows a compulsive student who prepared for decades.
-              </blockquote>
+              <SourceLink id="film" label="AFI production record" />
             </div>
           </div>
-        </article>
 
-        <article className="chapter chapter-war" id="world-war">
-          <div className="chapter-meta">
-            <span className="chapter-no">03</span>
-            <p>COMMAND<br />1940—1944</p>
-          </div>
-          <div className="chapter-body">
-            <p className="eyebrow">A general at fifty-five</p>
-            <h2>When the hour came,<br />he accelerated.</h2>
-            <p className="lead wide-lead">
-              Patton rose from colonel to major general in under three years. He helped build the
-              2nd Armored Division, ran the Desert Training Center in California, and then received
-              the combat commands that made his name: Morocco, Tunisia, Sicily, and finally Third Army.
-            </p>
+          <blockquote className="final-verdict">
+            <span>THE WHOLE RECORD</span>
+            <p>What looked like instinct was preparation, performance, organization, and sacrifice. None of those erase the damage he caused or the prejudices he carried. The truth does not make Patton smaller than the legend. It makes him more human, more consequential, and far more interesting.</p>
+          </blockquote>
+          <div className="evidence-row"><EvidenceCard id="occupation" /><EvidenceCard id="postwar-diary" /><EvidenceCard id="grave" /></div>
+        </section>
+      </div>
 
-            <div className="command-cards">
-              <article>
-                <span>08 NOV 1942</span>
-                <h3>Operation Torch</h3>
-                <p>His Western Task Force landed in Morocco and secured Casablanca after fighting Vichy French forces.</p>
-              </article>
-              <article>
-                <span>06 MAR 1943</span>
-                <h3>II Corps</h3>
-                <p>After Kasserine Pass, he imposed discipline and helped restore confidence; Bradley soon succeeded him.</p>
-              </article>
-              <article>
-                <span>10 JUL 1943</span>
-                <h3>Sicily</h3>
-                <p>Seventh Army captured Palermo and reached Messina on August 17—an operational success shadowed by scandal.</p>
-              </article>
-              <article className="warning-card">
-                <span>AUG 1943</span>
-                <h3>The line he crossed</h3>
-                <p>He assaulted two hospitalized soldiers suffering battle fatigue. Eisenhower formally rebuked him and ordered apologies.</p>
-              </article>
-            </div>
-            <div className="phantom-note">
-              <figure>
-                <Image
-                  src={assetPath("/archive/patton-france.jpg")}
-                  alt="Patton speaking with another American soldier in France in August 1944"
-                  width={1224}
-                  height={901}
-                  unoptimized
-                />
-                <figcaption>PATTON IN FRANCE · 25 AUG 1944 / U.S. ARMY SIGNAL CORPS</figcaption>
-              </figure>
-              <div>
-                <p className="eyebrow">THE PHANTOM COMMAND</p>
-                <h3>His reputation became a weapon.</h3>
-                <p>
-                  Before he returned to combat, Patton was the conspicuous face of the fictitious First U.S.
-                  Army Group in southeast England. German planners expected the Allies’ main blow near Calais;
-                  because they rated Patton so highly, his presence helped make Operation Fortitude’s deception credible
-                  even after D-Day.
-                </p>
-                <Source href={sources.wwii} label="Fortitude record" />
-              </div>
-            </div>
-            <Source href={sources.wwii} label="Campaign biography" />
-          </div>
-        </article>
-      </section>
-
-      <section className="campaigns" id="campaigns" aria-labelledby="campaign-title">
-        <div className="campaign-heading">
-          <div>
-            <p className="section-code">OPERATIONS TABLE / INTERACTIVE</p>
-            <h2 id="campaign-title">Follow the velocity</h2>
-          </div>
-          <p>
-            Select a theater. Watch the mission change—from landing force to corps repairman,
-            deception asset, pursuit commander, and winter counterattacker.
-          </p>
-        </div>
-
-        <div className="campaign-selector">
-          <input defaultChecked type="radio" name="campaign" id="campaign-torch" />
-          <input type="radio" name="campaign" id="campaign-tunisia" />
-          <input type="radio" name="campaign" id="campaign-sicily" />
-          <input type="radio" name="campaign" id="campaign-france" />
-          <input type="radio" name="campaign" id="campaign-bulge" />
-          <input type="radio" name="campaign" id="campaign-germany" />
-
-          <div className="campaign-tabs" role="group" aria-label="Choose a campaign">
-            <label htmlFor="campaign-torch"><span>01</span>Torch</label>
-            <label htmlFor="campaign-tunisia"><span>02</span>Tunisia</label>
-            <label htmlFor="campaign-sicily"><span>03</span>Sicily</label>
-            <label htmlFor="campaign-france"><span>04</span>France</label>
-            <label htmlFor="campaign-bulge"><span>05</span>Bulge</label>
-            <label htmlFor="campaign-germany"><span>06</span>Germany</label>
-          </div>
-
-          <div className="campaign-stage">
-            <div className="campaign-map" aria-hidden="true">
-              <div className="map-grid" />
-              <div className="route route-west"><i /><i /><i /><i /><i /><i /></div>
-              <span className="map-city casablanca">Casablanca</span>
-              <span className="map-city tunis">Tunis</span>
-              <span className="map-city palermo">Palermo</span>
-              <span className="map-city avranches">Avranches</span>
-              <span className="map-city bastogne">Bastogne</span>
-              <span className="map-city pilsen">Pilsen</span>
-            </div>
-
-            <article className="campaign-panel torch-panel">
-              <p className="op-code">OPERATION / TORCH</p><h3>Morocco</h3><time>8—11 NOV 1942</time>
-              <p>Patton commanded the Western Task Force, landing around Casablanca in the first major U.S. offensive of the European war.</p>
-              <dl><div><dt>Problem</dt><dd>Amphibious assault, uncertain French resistance</dd></div><div><dt>Result</dt><dd>Casablanca secured; a combat reputation begins</dd></div></dl>
-            </article>
-            <article className="campaign-panel tunisia-panel">
-              <p className="op-code">FORMATION / II CORPS</p><h3>Tunisia</h3><time>MAR—APR 1943</time>
-              <p>Assigned after the Kasserine defeat, Patton tightened standards and pushed II Corps back onto the offensive at Gafsa and El Guettar.</p>
-              <dl><div><dt>Problem</dt><dd>Confidence, coordination, readiness</dd></div><div><dt>Result</dt><dd>A rehabilitated corps passed to Omar Bradley</dd></div></dl>
-            </article>
-            <article className="campaign-panel sicily-panel">
-              <p className="op-code">OPERATION / HUSKY</p><h3>Sicily</h3><time>10 JUL—17 AUG 1943</time>
-              <p>Seventh Army landed, defended the Allied flank, then struck west to Palermo and east to Messina. Axis forces escaped across the strait.</p>
-              <dl><div><dt>Strength</dt><dd>Speed, improvisation, naval fire support</dd></div><div><dt>Shadow</dt><dd>Coalition friction and the hospital assaults</dd></div></dl>
-            </article>
-            <article className="campaign-panel france-panel">
-              <p className="op-code">OPERATION / COBRA EXPLOITATION</p><h3>France</h3><time>1 AUG—SEP 1944</time>
-              <p>Third Army became operational after the Normandy breakout and raced through Avranches into Brittany and east across France.</p>
-              <dl><div><dt>Method</dt><dd>Bypass, encircle, keep moving</dd></div><div><dt>Constraint</dt><dd>Fuel, ports, stretched supply lines</dd></div></dl>
-            </article>
-            <article className="campaign-panel bulge-panel">
-              <p className="op-code">COUNTERSTROKE / ARDENNES</p><h3>Bastogne</h3><time>19—26 DEC 1944</time>
-              <p>Third Army disengaged from its eastern attack, wheeled major forces north, and opened a corridor to Bastogne when 4th Armored made contact.</p>
-              <dl><div><dt>Distance</dt><dd>Roughly 125 winter road miles for 4th Armored</dd></div><div><dt>Truth</dt><dd>Relief—not rescue; the defenders never stopped fighting</dd></div></dl>
-            </article>
-            <article className="campaign-panel germany-panel">
-              <p className="op-code">FINAL DRIVE / CENTRAL EUROPE</p><h3>Germany</h3><time>MAR—8 MAY 1945</time>
-              <p>Third Army crossed the Rhine at Oppenheim, drove through Germany, entered Austria and Czechoslovakia, and reached Pilsen before the halt.</p>
-              <dl><div><dt>Advance</dt><dd>Rhine → Bavaria → Austria → Pilsen</dd></div><div><dt>Encounter</dt><dd>Ohrdruf revealed the machinery of Nazi mass murder</dd></div></dl>
-            </article>
-          </div>
-        </div>
-        <div className="campaign-source"><Source href={sources.thirdArmy} label="Third Army narrative" /></div>
-
-        <div className="deep-files">
-          <div className="deep-files-title">
-            <span>EXPERT LAYER</span><strong>OPEN THE OPERATIONAL FILES</strong>
-          </div>
-          <details>
-            <summary><span>01</span><strong>Lorraine: where speed met friction</strong><i>+</i></summary>
-            <p>
-              The August pursuit did not continue forever. In September, fuel shortages, rain, German recovery,
-              the fortress belt around Metz, and shifting Allied priorities slowed Third Army. Victory at Arracourt
-              showcased mobile combined arms; the costly failure to take Fort Driant by direct assault showed that
-              Patton’s army was far less comfortable in a fortified, attritional fight.
-            </p>
-          </details>
-          <details>
-            <summary><span>02</span><strong>Tempo was an information system</strong><i>+</i></summary>
-            <p>
-              Patton’s speed was not simply a demand to drive faster. Forward reconnaissance, disciplined radio use,
-              staff estimates, deception, traffic control, maintenance, and rapid decisions let Third Army exploit
-              information before the enemy could rebuild a coherent picture.
-            </p>
-          </details>
-          <details>
-            <summary><span>03</span><strong>The numbers require footnotes</strong><i>+</i></summary>
-            <p>
-              Third Army’s final claims became part of the legend, but prisoner and casualty totals differ among
-              wartime reports, provost records, and later histories. The safest conclusion is comparative: the army
-              covered extraordinary distance and processed enormous surrenders, while exact totals depend on what,
-              where, and when a recorder counted.
-            </p>
-          </details>
-          <Source href={sources.operationalArt} label="Operational analysis" />
-        </div>
-      </section>
-
-      <section className="bastogne-section" aria-labelledby="bastogne-title">
-        <div className="bastogne-map-wrap">
-          <Image
-            src={assetPath("/archive/bastogne-map.jpg")}
-            alt="Official U.S. Army map of the Bastogne defensive perimeter, December 24, 1944"
-            width={1000}
-            height={890}
-            unoptimized
-          />
-          <div className="map-vignette" />
-          <span className="map-stamp">MAP 4 / BASTOGNE / 24 DEC 44</span>
-        </div>
-        <div className="bastogne-copy">
-          <p className="section-code">DECISIVE MOMENT / WINTER 1944</p>
-          <h2 id="bastogne-title">The turn north</h2>
-          <p className="lead">
-            Patton’s staff had already studied northward options. At the December 19 conference,
-            he said three divisions could attack in two days. The counterstroke began on the 22nd;
-            the corridor opened on the 26th.
-          </p>
-          <div className="turn-sequence" aria-label="Sequence of the Bastogne counterattack">
-            <div><time>16 DEC</time><span>German offensive erupts</span></div>
-            <div><time>19 DEC</time><span>Eisenhower’s Verdun conference</span></div>
-            <div><time>22 DEC</time><span>Third Army attacks north</span></div>
-            <div><time>26 DEC</time><span>4th Armored reaches Bastogne</span></div>
-          </div>
-          <div className="correction-box">
-            <span>LEGEND CHECK</span>
-            <p>
-              Patton did not single-handedly “save” Bastogne. The 101st Airborne, Combat Command B of
-              the 10th Armored Division, artillery, engineers, and scattered units held the perimeter.
-              Creighton Abrams’s tankers opened a ground corridor; brutal fighting continued.
-            </p>
-          </div>
-          <Source href={sources.bastogne} label="Official Army history" />
-        </div>
-      </section>
-
-      <section className="army-section" aria-labelledby="army-title">
-        <div className="army-heading">
-          <p className="section-code">THE SCALE / NEVER ONE MAN</p>
-          <h2 id="army-title">An army moved with him.</h2>
-          <p>
-            Patton set tempo and direction. Hundreds of thousands made movement possible—tank crews,
-            infantry, engineers, medics, mechanics, artillerymen, airmen, clerks, and truck drivers.
-          </p>
-        </div>
-        <div className="army-stats">
-          <article><strong>281</strong><span>days of continuous combat claimed in Third Army’s final order</span></article>
-          <article><strong>8</strong><span>major campaigns under Patton’s Third Army command</span></article>
-          <article><strong>125 mi</strong><span>the 4th Armored winter road movement toward Bastogne</span></article>
-          <article><strong>82,000+</strong><span>square miles claimed liberated or captured in the final order</span></article>
-        </div>
-        <p className="stats-note">Wartime and postwar tallies vary by counting method; these are presented as reported figures, not immutable measurements.</p>
-
-        <div className="people-grid">
-          <article className="people-feature">
-            <p className="eyebrow">THE BLACK PANTHERS</p>
-            <h3>761st Tank Battalion</h3>
-            <p>
-              The first African American tank unit committed to combat joined Third Army in late 1944,
-              fought through entrenched racism and enemy fire, and served in 183 days of combat across Europe.
-              Its story makes a necessary correction to any “great man” version of the war.
-            </p>
-            <Source href={sources.blackPanthers} label="Unit history" />
-          </article>
-          <article>
-            <p className="eyebrow">THE SUPPLY LINE</p>
-            <h3>Red Ball Express</h3>
-            <p>
-              Convoys manned largely by African American soldiers drove fuel and ammunition east.
-              When supply failed to match pursuit, even Patton stopped.
-            </p>
-            <Source href={sources.redBall} label="Logistics history" />
-          </article>
-          <article>
-            <p className="eyebrow">THE AIR-GROUND TEAM</p>
-            <h3>XIX Tactical Air Command</h3>
-            <p>
-              Otto Weyland’s airmen worked with Third Army, attacking transport and strongpoints while
-              reconnaissance helped the ground advance see beyond the horizon.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section className="record-section" id="record" aria-labelledby="record-title">
-        <div className="record-heading">
-          <p className="section-code">THE WHOLE RECORD / NO PEDESTAL</p>
-          <h2 id="record-title">Great command does not<br />erase grave failure.</h2>
-          <p>
-            Patton’s flaws were not charming rough edges. They harmed people, distorted judgment,
-            and at times endangered his career and his troops.
-          </p>
-        </div>
-
-        <div className="record-cases">
-          <article className="case-file">
-            <header><span>CASE 01</span><time>AUG 3 &amp; 10 · 1943</time></header>
-            <h3>The hospital assaults</h3>
-            <p>
-              In two separate Sicilian hospitals, Patton struck and berated soldiers whose illnesses
-              included battle fatigue. Their condition was real; his conduct was an abuse of authority.
-              Eisenhower’s rebuke and forced apologies followed before the story became public.
-            </p>
-            <p className="verdict"><span>ASSESSMENT</span> A failure of empathy, discipline, and command climate.</p>
-            <Source href={sources.wwii} />
-          </article>
-
-          <article className="case-file">
-            <header><span>CASE 02</span><time>JUL 14 · 1943</time></header>
-            <h3>Biscari and command language</h3>
-            <p>
-              U.S. soldiers killed prisoners near Biscari, Sicily. At one trial, the defense invoked
-              Patton’s pre-invasion rhetoric. Investigators did not find a literal order to kill prisoners,
-              but the case shows how a commander’s words can travel farther than intended.
-            </p>
-            <p className="verdict"><span>ASSESSMENT</span> Aggressive rhetoric carries legal and moral consequences.</p>
-            <Source href={sources.biscari} label="Army legal history" />
-          </article>
-
-          <article className="case-file case-baum">
-            <header><span>CASE 03</span><time>MAR 26 · 1945</time></header>
-            <h3>Task Force Baum</h3>
-            <p>
-              Patton sent a small armored force deep behind German lines toward a POW camp believed to hold
-              his son-in-law. The raid failed: an Army account lists 304 men, 26 killed, only 35 returning,
-              with the rest captured and every vehicle lost or destroyed.
-            </p>
-            <p className="verdict"><span>ASSESSMENT</span> A poorly resourced gamble compromised by a personal conflict.</p>
-            <Source href={sources.baum} label="Army staff ride" />
-          </article>
-
-          <article className="case-file case-postwar">
-            <header><span>CASE 04</span><time>SEP—OCT · 1945</time></header>
-            <h3>Occupation and prejudice</h3>
-            <p>
-              As military governor in Bavaria, Patton resisted parts of denazification policy and compared
-              ordinary Nazi Party membership to routine political affiliation. His private diary used openly
-              antisemitic and racist language about Jewish displaced persons. He was removed from Third Army
-              and assigned to Fifteenth Army.
-            </p>
-            <p className="verdict"><span>ASSESSMENT</span> Operational brilliance did not confer moral clarity.</p>
-            <Source href={sources.postwar} label="Read the 1945 diary" />
-          </article>
-        </div>
-
-        <div className="diary-strip">
-          <div>
-            <p className="eyebrow">PRIMARY SOURCE / HANDLE WITH CARE</p>
-            <h3>The diaries are the unfiltered man.</h3>
-            <p>
-              Patton’s wartime notebooks record plans, fears, vanity, perceptive self-criticism, profanity,
-              and disturbing prejudice. They are indispensable because they resist a simple verdict.
-            </p>
-            <Source href={sources.diaries} label="Explore 3,281 transcribed pages" />
-          </div>
-          <figure>
-            <Image
-              src={assetPath("/archive/patton-diary-1945.jpg")}
-              alt="A typed and annotated page from Patton's 1945 diary"
-              width={700}
-              height={890}
-              unoptimized
-            />
-            <figcaption>LIBRARY OF CONGRESS · PATTON PAPERS · 1945</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section className="endgame" aria-labelledby="endgame-title">
-        <figure className="endgame-photo">
-          <Image
-            src={assetPath("/archive/patton-bridge.jpg")}
-            alt="Patton inspecting a pontoon bridge during the advance through Europe"
-            width={575}
-            height={752}
-            unoptimized
-          />
-          <figcaption>BRIDGE INSPECTION · 1944 / U.S. ARMY</figcaption>
-        </figure>
-        <div className="endgame-copy">
-          <p className="section-code">THE LAST ADVANCE / 1945</p>
-          <h2 id="endgame-title">Victory—and what<br />victory uncovered.</h2>
-          <p className="lead">
-            Third Army crossed the Rhine at Oppenheim in March and drove into central Germany.
-            On April 4, its soldiers liberated Ohrdruf, a Buchenwald subcamp—the first concentration
-            camp liberated by U.S. troops.
-          </p>
-          <p>
-            Patton toured Ohrdruf with Eisenhower and Bradley on April 12. He ordered nearby German civilians
-            to see what had been done in their name. The encounter belongs in his story beside his postwar
-            prejudice because history rarely gives us clean, comfortable people.
-          </p>
-          <Source href={sources.wwii} label="Ohrdruf record" />
-        </div>
-        <div className="final-order">
-          <span>MAY 1945</span>
-          <p>
-            Third Army reached Austria and Pilsen, Czechoslovakia. Germany surrendered on May 8.
-            Patton’s 281-day European campaign was over.
-          </p>
-        </div>
-      </section>
-
-      <section className="death-section" aria-labelledby="death-title">
-        <div className="death-copy">
-          <p className="section-code">CODA / HEIDELBERG</p>
-          <time>21 · XII · 1945</time>
-          <h2 id="death-title">The warrior dies<br />after the war.</h2>
-          <p>
-            On December 9, Patton’s Cadillac collided with an Army truck near Mannheim. A broken neck
-            left him paralyzed. He died twelve days later at Heidelberg, age sixty, and was buried on
-            Christmas Eve at the Luxembourg American Cemetery among soldiers of Third Army.
-          </p>
-          <div className="inline-sources">
-            <Source href={sources.death} label="Final days" />
-            <Source href={sources.grave} label="Luxembourg cemetery" />
-          </div>
-        </div>
-        <figure className="death-photo">
-          <Image
-            src={assetPath("/archive/patton-accident.jpg")}
-            alt="Patton's damaged Cadillac after the December 1945 collision"
-            width={568}
-            height={674}
-            unoptimized
-          />
-          <figcaption>THE ACCIDENT SCENE · 9 DEC 1945</figcaption>
-        </figure>
-      </section>
-
-      <section className="legacy-section" id="legacy" aria-labelledby="legacy-title">
-        <div className="legacy-intro">
-          <p className="section-code">AFTERLIFE / HISTORY BECOMES MEMORY</p>
-          <h2 id="legacy-title">Patton became<br />three different men.</h2>
-        </div>
-        <div className="three-pattons">
-          <article>
-            <span className="roman">I</span>
-            <h3>The commander</h3>
-            <p>
-              A master of pursuit, preparation, morale, and operational tempo—most effective when a front
-              had opened and movement could compound enemy collapse.
-            </p>
-          </article>
-          <article>
-            <span className="roman">II</span>
-            <h3>The self-creation</h3>
-            <p>
-              Helmet, pistols, tailored uniform, theatrical speeches: a deliberately built persona intended
-              to make an army believe speed and victory were normal.
-            </p>
-          </article>
-          <article>
-            <span className="roman">III</span>
-            <h3>The movie</h3>
-            <p>
-              George C. Scott’s 1970 performance fused the first two into an indelible folk hero.
-              The film won seven Academy Awards—and became many people’s first, and only, Patton.
-            </p>
-          </article>
-        </div>
-
-        <div className="movie-record">
-          <div className="movie-title">
-            <span>1970</span><strong>PATTON</strong><small>THE FILM / THE RECORD</small>
-          </div>
-          <div className="movie-comparisons">
-            <article><span>ON SCREEN</span><p>The opening speech looks like one event.</p><span>IN THE RECORD</span><p>It is a composite drawn from multiple speeches.</p></article>
-            <article><span>ON SCREEN</span><p>The lone genius bends battle by force of personality.</p><span>IN THE RECORD</span><p>Staff work, logistics, air support, and subordinate initiative made speed possible.</p></article>
-            <article><span>ON SCREEN</span><p>The contradiction is the drama.</p><span>IN THE RECORD</span><p>The contradictions were real—and their human costs were not cinematic texture.</p></article>
-          </div>
-          <div className="inline-sources">
-            <Source href={sources.film} label="AFI catalog" />
-            <Source href={sources.filmLegacy} label="History vs. myth" />
-          </div>
-        </div>
-
-        <blockquote className="legacy-verdict">
-          <p>
-            “The truth is better than fiction” is the right way to remember Patton—not smaller than the legend,
-            but more disciplined, more collective, more troubling, and far more interesting.
-          </p>
-          <cite>Interpretive synthesis, after the archival record</cite>
-        </blockquote>
-      </section>
-
-      <section className="sources-section" id="sources" aria-labelledby="sources-title">
-        <div className="sources-heading">
-          <p className="section-code">READING ROOM / OPEN THE FILES</p>
-          <h2 id="sources-title">Go beyond this dossier.</h2>
-          <p>
-            The strongest Patton story is the one you can interrogate. Start with his own words,
-            then test them against unit histories, institutional scholarship, and the experience of soldiers.
-          </p>
-        </div>
+      <section className="reading-room" id="reading-room" aria-labelledby="reading-room-title">
+        <header className="section-intro split-intro">
+          <div><p className="micro-label">READING ROOM / INTERROGATE THE STORY</p><h2 id="reading-room-title">Open the record</h2></div>
+          <p>Start with Patton’s own words. Then test them against official histories, legal records, unit experience, and the physical objects that survived him.</p>
+        </header>
         <div className="source-library">
-          <a href={sources.diaries} target="_blank" rel="noreferrer"><span>PRIMARY SOURCES</span><strong>Patton Papers: Diaries, 1910—1945</strong><small>Library of Congress · digitized and transcribed</small><i>↗</i></a>
-          <a href={sources.thirdArmy} target="_blank" rel="noreferrer"><span>UNIT HISTORY</span><strong>Third Army in World War II</strong><small>U.S. Army Central · official narrative and timeline</small><i>↗</i></a>
-          <a href={sources.bastogne} target="_blank" rel="noreferrer"><span>CAMPAIGN HISTORY</span><strong>The Ardennes: Battle of the Bulge</strong><small>U.S. Army Center of Military History</small><i>↗</i></a>
-          <a href={sources.wwii} target="_blank" rel="noreferrer"><span>BIOGRAPHY</span><strong>General George S. Patton</strong><small>The National WWII Museum</small><i>↗</i></a>
-          <a href={sources.baum} target="_blank" rel="noreferrer"><span>CASE STUDY</span><strong>Task Force Baum Staff Ride</strong><small>U.S. Army · decisions, losses, controversy</small><i>↗</i></a>
-          <a href={sources.blackPanthers} target="_blank" rel="noreferrer"><span>THE SOLDIERS</span><strong>761st Tank Battalion</strong><small>U.S. Army · 183 days in combat</small><i>↗</i></a>
+          {sources.map((source: SourceRecord, index) => (
+            <a key={source.id} href={source.href} target="_blank" rel="noopener noreferrer">
+              <span>{String(index + 1).padStart(2, "0")} · {source.kind}</span>
+              <strong>{source.title}</strong>
+              <small>{source.publisher}</small>
+              <i aria-hidden="true">↗</i>
+              <span className="sr-only">, opens in a new tab</span>
+            </a>
+          ))}
         </div>
-        <p className="method-note">
-          <strong>Editorial method.</strong> Dates and career milestones follow the Library of Congress chronology.
-          Campaign claims are checked against Army histories and museum scholarship. Disputed or variable figures
-          are identified as reported totals. Heroic language is treated as interpretation, not evidence.
-        </p>
+        <details className="method-file">
+          <summary><span>EDITORIAL METHOD</span><strong>How this account was built</strong><i aria-hidden="true">+</i></summary>
+          <div>
+            <p>Dates and career milestones begin with the Library of Congress chronology and official personnel record. Campaign interpretation is checked against Army histories. Disputed claims are labeled rather than silently resolved.</p>
+            <p>The <a href="http://general-george-patton-research-library.free.nf/?i=1" target="_blank" rel="noopener noreferrer">General George Patton Research Library<span className="sr-only">, opens in a new tab</span></a> and <a href="https://generalpatton.org/" target="_blank" rel="noopener noreferrer">General Patton Museum Foundation<span className="sr-only">, opens in a new tab</span></a> sites were used as discovery indexes. Their copyrighted prose and imagery were not copied. Embedded imagery is limited to material with documented government, public-domain, or Creative Commons provenance.</p>
+            <p>Third Army totals are identified as reported wartime figures. Private diaries are used to reveal Patton’s own language, not to excuse it. Collective contributions are placed at the point of military achievement.</p>
+          </div>
+        </details>
       </section>
 
       <footer>
-        <div className="footer-mark"><Image src={assetPath("/favicon.svg")} alt="Third Army insignia" width={54} height={54} unoptimized /><div><strong>PATTON</strong><span>THE VELOCITY OF COMMAND</span></div></div>
-        <p>
-          An independent educational experience. Archival photographs are U.S. government public-domain works
-          accessed through Wikimedia Commons, the Library of Congress, and official Army histories. Third Army insignia is public domain.
-        </p>
-        <a href="#top">Return to top ↑</a>
+        <div className="footer-brand"><span aria-hidden="true">★★★★</span><div><strong>PATTON</strong><small>THE VELOCITY OF COMMAND</small></div></div>
+        <p>An independent educational documentary. Archival credits and rights are stated at the point of use. No affiliation with the Patton Museum Foundation, U.S. Army, Library of Congress, or National Archives.</p>
+        <a href="#top">Return to the beginning ↑</a>
       </footer>
     </main>
   );

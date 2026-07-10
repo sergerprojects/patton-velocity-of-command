@@ -20,13 +20,16 @@ test("renders the finished Patton dossier", async () => {
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>Patton — The Velocity of Command<\/title>/i);
+  assert.match(html, /<title>Patton — The Complete Life<\/title>/i);
   assert.match(html, /GEORGE S\./);
-  assert.match(html, /Follow the velocity/);
-  assert.match(html, /The hospital assaults/);
+  assert.match(html, /The ancestors/);
+  assert.match(html, /The twenty-year/);
+  assert.match(html, /Charles Kuhl and Paul Bennett/);
   assert.match(html, /761st Tank Battalion/);
-  assert.match(html, /Go beyond this dossier/);
-  assert.match(html, /Skip to the story/);
+  assert.match(html, /Open the record/);
+  assert.match(html, /Skip to the life story/);
+  assert.match(html, /General George Patton Museum of Leadership/);
+  assert.match(html, /The Bonus Army/);
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape|react-loading-skeleton/i);
 });
 
@@ -38,11 +41,14 @@ test("ships the archival assets and removes the temporary starter", async () => 
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
 
-  assert.match(page, /campaign-torch/);
+  assert.match(page, /CampaignExplorer/);
+  assert.match(page, /BastogneStepper/);
+  assert.match(page, /ObjectsStrip/);
   assert.match(page, /priority/);
   assert.match(page, /Library of Congress/);
-  assert.match(layout, /Patton — The Velocity of Command/);
+  assert.match(layout, /Patton — The Complete Life/);
   assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /forced-colors/);
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
   await assert.rejects(access(new URL("../app\/_sites-preview", import.meta.url)));
 
@@ -53,6 +59,11 @@ test("ships the archival assets and removes the temporary starter", async () => 
     "patton-bridge.jpg",
     "bastogne-map.jpg",
     "patton-diary-1945.jpg",
+    "patton-mexico.webp",
+    "patton-wwi.webp",
+    "patton-desert.webp",
+    "patton-grave.webp",
+    "bastogne-map.webp",
   ]) {
     await access(new URL(`../public/archive/${file}`, import.meta.url));
   }
